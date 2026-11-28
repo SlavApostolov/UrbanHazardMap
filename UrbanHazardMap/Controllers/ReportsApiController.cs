@@ -33,6 +33,7 @@ namespace UrbanHazardMap.Controllers
                 Categories = report.Categories
                     .Select(category => new ApprovedReportCategoryDto
                     {
+                        Id = category.Id,
                         Title = category.Title,
                         Color = category.MarkedHexColor
                     })

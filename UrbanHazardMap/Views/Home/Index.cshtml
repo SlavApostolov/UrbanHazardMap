@@ -1,10 +1,13 @@
-﻿
+﻿@using UrbanHazardMap.ViewModels
+@model List<CategoryOptionViewModel>
 @section Styles {
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet"
           href="~/css/dashboard.css"
           asp-append-version="true" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 }
 
 @{
@@ -24,20 +27,13 @@
 
                 <h5 class="filter-heading">Filter by Category</h5>
 
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="roads">
-                    <label for="roads">Road Infrastructure</label>
-                </div>
-
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="buildings">
-                    <label for="buildings">Buildings and Structures</label>
-                </div>
-
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="utilities">
-                    <label for="utilities">Public Utilities</label>
-                </div>
+                @foreach (CategoryOptionViewModel category in Model)
+                {
+                    <div class="category-filter">
+                        <input class="form-check-input" type="checkbox" data-category-id="@category.Id" id="@category.Id" onclick="applyFilters()" onload="checked=false">
+                        <ul><li style="color:@category.MarkedHexColor; font-size:x-large;"></li></ul> <label for="@category.Id">@category.Title</label>
+                    </div>
+                }
 
                 <hr />
 
@@ -60,9 +56,11 @@
 </div>
 
 @section Scripts {
+       
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script>
         var map = L.map('map').setView([42.6977, 23.3219], 12);
-
+        var markers=[]; var reportDetails=[];
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
@@ -77,19 +75,25 @@
             })
             .then(function (reports) {
                 reports.forEach(function (report) {
+                    var markerGroups = new L.markerClusterGroup();
                     var color = report.categories && report.categories.length > 0
                         ? report.categories[0].color
                         : '#3388ff';
 
-                    L.circleMarker([report.latitude, report.longitude], {
+                   var marker =  (L.circleMarker([report.latitude, report.longitude], {
                         radius: 9,
                         color: color,
                         fillColor: color,
                         fillOpacity: 0.8
-                    })
-                        .addTo(map)
+                    }));
+                    markers.push(marker);
+                    reportDetails.push(report);
+                    markerGroups.addLayer(marker);
+                        markerGroups.addTo(map)
                         .bindPopup(buildReportPopup(report));
+                        
                 });
+                applyFilters();
             })
             .catch(function (error) {
                 console.error('Could not load reports:', error);
@@ -98,6 +102,35 @@
                 message.hidden = false;
             });
 
+function applyFilters(){
+     var checkboxes = document.getElementsByClassName("form-check-input");
+     var isChecked = false;
+     var specificIssue = 0;
+     var checkedIssuesIds = [];
+     for(var checkbox of checkboxes)
+     {
+         if(checkbox.checked == true)
+          {
+              isChecked = true; 
+              checkedIssuesIds.push(checkbox.id);
+          }
+     }
+     if(isChecked)
+        for(var marker of markers)
+        {
+           map.removeLayer(marker);
+                        var IssueCategories = reportDetails[specificIssue].categories;
+                        for(var IssueCategory of IssueCategories)
+                       if(checkedIssuesIds.includes(IssueCategory.id.toString()))
+                         { map.addLayer(marker); break;} 
+            specificIssue++;
+        }
+     else
+         for(var marker of markers)
+         {
+             map.addLayer(marker);
+         }
+}
        
 function buildReportPopup(report) {
     var popup = document.createElement('div');

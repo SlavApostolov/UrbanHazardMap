@@ -22,6 +22,7 @@ namespace UrbanHazardMap.Models
 
     public class ApprovedReportCategoryDto
     {
+        public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
 
         public string Color { get; set; } = string.Empty;
