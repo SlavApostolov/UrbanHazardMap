@@ -27,6 +27,14 @@
                 <label asp-for="Input.ConfirmPassword">Confirm Password</label>
                 <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
             </div>
+            <div class="form-check mb-3">
+                <input asp-for="Input.AcceptPrivacy" class="form-check-input" />
+                <label asp-for="Input.AcceptPrivacy" class="form-check-label">
+                    I have read the
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" target="_blank">Privacy notice</a>
+                </label>
+                <span asp-validation-for="Input.AcceptPrivacy" class="text-danger d-block"></span>
+            </div>
             <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
         </form>
     </div>
@@ -64,4 +72,13 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // [Range] on a bool breaks the browser-side check (a ticked box fails it).
+        // Replace it with "the box must be checked"; the server still applies [Range].
+        $(function () {
+            var consent = $('#Input_AcceptPrivacy');
+            consent.rules('remove', 'range');
+            consent.rules('add', { required: true, messages: { required: consent.data('val-range') } });
+        });
+    </script>
 }
