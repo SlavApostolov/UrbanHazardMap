@@ -91,14 +91,14 @@
                         : '#3388ff';
                    if(report.status == "Approved")
                    var marker =  (L.circleMarker([report.latitude, report.longitude], {
-                        radius: 11,
+                        radius: 6,
                         color: color,
                         fillColor: color,
                         fillOpacity: 0.8
                     }));
                     else
                     var marker =  (L.circleMarker([report.latitude, report.longitude], {
-                                radius: 11,
+                                radius: 6,
                                 color: color,
                                 fillColor: color,
                                 fillOpacity: 0.3,
@@ -123,7 +123,7 @@
 function applyFilters(){
      var checkboxes = document.getElementsByClassName("form-check-input");
      var isChecked = false;
-     var specificIssue = 0; var checkedBoxesAmount = 0 ;
+     var specificIssue = 0;
      var checkedIssuesIds = [];
      var checkedStatuses = [];
      for(var checkbox of checkboxes)
@@ -134,7 +134,6 @@ function applyFilters(){
               if(checkbox.id== "Approved" || checkbox.id=="Resolved")
               checkedStatuses.push(checkbox.id);
               else checkedIssuesIds.push(checkbox.id);
-              checkedBoxesAmount++;
           }
      }
      if(isChecked)
@@ -143,9 +142,10 @@ function applyFilters(){
            map.removeLayer(marker);
                         var IssueCategories = reportDetails[specificIssue].categories;
                         for(var IssueCategory of IssueCategories)
-                                  if(checkedBoxesAmount == 1 && (checkedIssuesIds.includes(IssueCategory.id.toString()) || checkedStatuses.includes(reportDetails[specificIssue].status))
-                                     || checkedBoxesAmount != 1 && (checkedIssuesIds.includes(IssueCategory.id.toString()) && checkedStatuses.includes(reportDetails[specificIssue].status)))
-                         { map.addLayer(marker); break;} 
+                            if((checkedIssuesIds.includes(IssueCategory.id.toString()) && checkedStatuses.length<1)
+                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.length<1)
+                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.includes(IssueCategory.id.toString())))
+                                                  { map.addLayer(marker); break;}
             specificIssue++;
         }
      else

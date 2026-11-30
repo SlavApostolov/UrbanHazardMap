@@ -103,7 +103,7 @@
                 }
                 else
                 {
-                    <div class="alert alert-secondary mb-0" style="margin-top:10px">
+                    <div class="alert alert-secondary mb-0">
                         <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
                         @if (!string.IsNullOrEmpty(Model.RejectionReason))
                         {
