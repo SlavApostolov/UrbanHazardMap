@@ -76,6 +76,14 @@
                     }
                 </ul>
 
+                @if (status == "Approved")
+                {
+                    <div class="d-flex gap-2">
+                        <form method="post" asp-action="Resolve" asp-route-id="@Model.Id">
+                            <button type="submit" class="btn btn-success">Mark as resolved</button>
+                        </form>
+                    </div>
+                }
                 @if (status == "Pending")
                 {
                     <div class="d-flex gap-2">
@@ -95,7 +103,7 @@
                 }
                 else
                 {
-                    <div class="alert alert-secondary mb-0">
+                    <div class="alert alert-secondary mb-0" style="margin-top:10px">
                         <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
                         @if (!string.IsNullOrEmpty(Model.RejectionReason))
                         {

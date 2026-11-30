@@ -118,9 +118,37 @@ public async Task<IActionResult> Approve(int id)
         TempData["MessageType"] = "success";
     }
 
+
+
     return RedirectToAction(nameof(Details), new { id });
 }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Resolve(int id)
+        {
+            var result = await _issueReportService.ResolveAsync(id);
+
+            if (!result)
+            {
+                TempData["Message"] =
+                    "This report was not found or was already reviewed.";
+
+                TempData["MessageType"] = "warning";
+
+                return RedirectToAction(nameof(Index));
+            }
+
+            else
+            {
+                TempData["Message"] = "Report resolved successfully.";
+                TempData["MessageType"] = "success";
+            }
+
+
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]

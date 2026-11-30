@@ -28,12 +28,12 @@ private readonly ILogger<IssueReportService> _logger;
                 .ToListAsync();
         }
 
-        public async Task<List<IssueReport>> GetApprovedAsync()
+        public async Task<List<IssueReport>> GetPublicAsync()
         {
             return await _context.IssueReports
                 .Include(report => report.Categories)
                 .Include(report => report.Confirmations)
-                .Where(report => report.Status == ReportStatus.Approved)
+                .Where(report => report.Status == ReportStatus.Approved||report.Status == ReportStatus.Resolved)
                 .OrderByDescending(report => report.CreatedAt)
                 .AsNoTracking()
                 .ToListAsync();
@@ -173,8 +173,25 @@ private readonly ILogger<IssueReportService> _logger;
             return issueReport.Id;
         }
 
-        
-public async Task<ApprovalResult> ApproveAsync(int id)
+        public async Task<bool> ResolveAsync(int id)
+        {
+            var updatedRows = await _context.IssueReports
+                .Where(report =>
+                report.Id == id &&
+                report.Status == ReportStatus.Approved)
+                .ExecuteUpdateAsync(setters => setters
+                .SetProperty(report => report.Status,
+                ReportStatus.Resolved)
+                .SetProperty(
+                    report => report.ReviewedAt,
+                    (DateTime ?)DateTime.UtcNow));
+            if(updatedRows==1) return true;
+            else return false;
+                    
+
+        }
+
+        public async Task<ApprovalResult> ApproveAsync(int id)
 {
     var updatedRows = await _context.IssueReports
         .Where(report =>
@@ -260,6 +277,4 @@ public async Task<ApprovalResult> ApproveAsync(int id)
         .ToListAsync();
 }
     }
-
-    
-}
+    }
