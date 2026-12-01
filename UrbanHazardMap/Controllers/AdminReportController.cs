@@ -123,6 +123,27 @@ public async Task<IActionResult> Approve(int id)
 
 
         [HttpPost]
+        [Authorize(Roles = RoleNames.Admin)]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemovePhoto(int id)
+        {
+            var removed = await _issueReportService.RemovePhotoAsync(id);
+
+            if (removed)
+            {
+                TempData["Message"] = "Photo removed.";
+                TempData["MessageType"] = "success";
+            }
+            else
+            {
+                TempData["Message"] = "This report has no photo.";
+                TempData["MessageType"] = "warning";
+            }
+
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Reject(int id, string? reason)
         {
