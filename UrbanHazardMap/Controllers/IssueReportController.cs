@@ -1,10 +1,12 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Composition;
+using System.Security.Claims;
+using UrbanHazardMap.Data;
+using UrbanHazardMap.Data.Models;
+using UrbanHazardMap.Models;
 using UrbanHazardMap.Services;
 using UrbanHazardMap.ViewModels;
-using UrbanHazardMap.Data.Models;
-using UrbanHazardMap.Data;
 
 namespace UrbanHazardMap.Controllers
 {
@@ -28,6 +30,24 @@ public IssueReportController(
             var model = new CreateIssueReportViewModel();
             await LoadCategoriesAsync(model);
             return View(model);
+        }
+
+        [Authorize]
+        public async Task<IActionResult> Mine()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var userReports = await _issueReportService.GetByUserAsync(userId);
+            var model = userReports.Select(userReport => new MyReportViewModel
+            {
+                Id= userReport.Id,
+                Title = userReport.Title,
+                CreatedAt = userReport.CreatedAt,
+                Status = userReport.Status,
+                ReviewedAt = userReport.ReviewedAt,
+                Categories = userReport.Categories.ToList()
+            }).ToList();
+            return View(model);
+
         }
 
         
@@ -150,6 +170,8 @@ public async Task<IActionResult> Create(
                 Title = report.Title,
                 Description = report.Description,
                 CreatedAt = report.CreatedAt,
+                ReviewedAt = report.ReviewedAt,
+                RejectionReason= report.RejectionReason,
                 Latitude = report.Latitude,
                 Longitude = report.Longitude,
                 Status = report.Status.ToString(),

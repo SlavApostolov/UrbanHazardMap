@@ -6,6 +6,7 @@
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime? ReviewedAt { get; set; } = DateTime.UtcNow;
         public double Latitude { get; set; }
         public double Longitude { get; set; }
         public string Status { get; set; } = string.Empty;
@@ -14,6 +15,7 @@
         public bool IsAuthenticated { get; set; }
         public bool CanConfirm { get; set; }
         public bool HasConfirmed { get; set; }
+        public string? RejectionReason { get; set; }
         public List<AdminReportCategoryViewModel> Categories { get; set; } = new List<AdminReportCategoryViewModel>();
     }
 }

@@ -28,6 +28,16 @@ private readonly ILogger<IssueReportService> _logger;
                 .ToListAsync();
         }
 
+        public async Task<List<IssueReport>> GetByUserAsync(string userId)
+        {
+            return await _context.IssueReports
+                .Where(report => report.ReportedById == userId)
+                .Include(report => report.Categories)
+                .OrderByDescending(report => report.CreatedAt)
+                .AsNoTracking()
+                 .ToListAsync();
+        }
+
         public async Task<List<IssueReport>> GetPublicAsync()
         {
             return await _context.IssueReports

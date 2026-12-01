@@ -25,6 +25,7 @@ namespace UrbanHazardMap.Controllers
                 Id = category.Id,
                 Title = category.Title,
                 MarkedHexColor = category.MarkedHexColor
+
             }).ToList();
             return View(model);
         }
