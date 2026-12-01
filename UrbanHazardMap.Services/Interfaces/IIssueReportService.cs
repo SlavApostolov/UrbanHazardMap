@@ -27,5 +27,7 @@ namespace UrbanHazardMap.Services
         Task<bool> RejectAsync(int id, string? reason);
 
         Task<List<ReportNotification>> GetNotificationsAsync(int reportId);
+
+        Task<bool> RemovePhotoAsync(int reportId);
     }
 }

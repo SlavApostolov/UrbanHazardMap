@@ -9,15 +9,18 @@ namespace UrbanHazardMap.Services
     {
         private readonly ApplicationDbContext _context;
         private readonly IReportNotificationService _notificationService;
+        private readonly IPhotoStorageService _photoStorageService;
 private readonly ILogger<IssueReportService> _logger;
 
         public IssueReportService(
     ApplicationDbContext applicationDbContext,
     IReportNotificationService notificationService,
+    IPhotoStorageService photoStorageService,
     ILogger<IssueReportService> logger)
 {
     _context = applicationDbContext;
     _notificationService = notificationService;
+    _photoStorageService = photoStorageService;
     _logger = logger;
 }
 
@@ -259,6 +262,22 @@ public async Task<ApprovalResult> ApproveAsync(int id)
         .AsNoTracking()
         .ToListAsync();
 }
+
+        public async Task<bool> RemovePhotoAsync(int reportId)
+        {
+            var report = await _context.IssueReports
+                .FirstOrDefaultAsync(item => item.Id == reportId);
+
+            if (report == null || string.IsNullOrWhiteSpace(report.PhotoPath))
+            {
+                return false;
+            }
+
+            await _photoStorageService.DeleteAsync(report.PhotoPath);
+            report.PhotoPath = null;
+            await _context.SaveChangesAsync();
+            return true;
+        }
     }
 
     
