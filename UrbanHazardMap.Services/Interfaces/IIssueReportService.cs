@@ -31,5 +31,7 @@ namespace UrbanHazardMap.Services
         Task<bool> ResolveAsync(int id);
 
         Task<List<IssueReport>> GetByUserAsync(string userId);
+
+        Task<bool> RemovePhotoAsync(int reportId);
     }
 }
