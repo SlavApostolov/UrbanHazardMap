@@ -1,5 +1,3 @@
-using UrbanHazardMap.Data.Models;
-
 namespace UrbanHazardMap.Models
 {
     public class ApprovedReportDto

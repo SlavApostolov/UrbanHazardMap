@@ -1,6 +1,85 @@
 ﻿@{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy Notice";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>Use this page to detail your site's privacy policy.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-3">@ViewData["Title"]</h1>
+
+        <p class="text-muted">
+            This notice explains what personal data UrbanHazardMap keeps, why, and what you can do about it.
+        </p>
+
+        <h2 class="h4 mt-4">Who we are</h2>
+        <p>
+            UrbanHazardMap is a student project. It lets citizens report hazards and problems in the city
+            and organise volunteer events to solve them.
+        </p>
+
+        <h2 class="h4 mt-4">What data we keep</h2>
+        <ul>
+            <li>Your <strong>email address</strong>, which is also your username.</li>
+            <li>Your <strong>password</strong>, stored only in hashed form. Nobody, including the team, can read it.</li>
+            <li>The <strong>reports</strong> you submit: title, description, location on the map, and an optional photo.</li>
+            <li>Your <strong>confirmations</strong> of other people's reports and your <strong>sign-ups</strong> for volunteer events.</li>
+        </ul>
+
+        <h2 class="h4 mt-4">Why we keep it</h2>
+        <p>
+            Only to run the service: to let you sign in, to review and publish reports, to send approved reports
+            to the responsible institution, and to organise volunteer events.
+        </p>
+
+        <h2 class="h4 mt-4">Who can see it</h2>
+        <ul>
+            <li>
+                <strong>Everyone</strong> can see approved reports on the public map.
+                Your name and email address are <strong>never</strong> shown with a report.
+            </li>
+            <li>
+                When a report is approved, an <strong>email with the report</strong> (description, location and photo)
+                is sent to the institution responsible for the problem. This email never contains your name,
+                your email address or your account details.
+            </li>
+            <li>
+                The moderators (administrators) of the site can see the email address of the author while they review a report.
+            </li>
+            <li>
+                The <strong>map tiles</strong> come from OpenStreetMap. When a map is shown, your browser contacts
+                OpenStreetMap, which therefore sees your IP address. See the
+                <a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">OpenStreetMap privacy policy</a>.
+            </li>
+        </ul>
+
+        <h2 class="h4 mt-4">Photos</h2>
+        <p>
+            Please do not photograph people's faces or vehicle registration plates. A photo that shows them can be
+            removed on request (see "Contact" below). Photos are stored under a random file name.
+        </p>
+
+        <h2 class="h4 mt-4">Cookies</h2>
+        <p>
+            The site uses only the cookies that are strictly necessary to keep you signed in and to protect forms
+            from forgery. It does not use advertising or tracking cookies.
+        </p>
+
+        <h2 class="h4 mt-4">How long we keep your data</h2>
+        <p>
+            We keep your account data until you delete your account. After you delete it, your email address and
+            sign-in data are removed, together with your confirmations and event sign-ups. Reports you submitted stay
+            on the map <strong>without any link to you</strong>.
+        </p>
+
+        <h2 class="h4 mt-4">Your rights</h2>
+        <p>
+            You can delete your account and download a copy of your personal data from your account settings.
+            You can also ask us to correct your data or to remove a photo.
+        </p>
+
+        <h2 class="h4 mt-4">Contact</h2>
+        @* TODO before the demo: replace the placeholder below with the team's real contact address. *@
+        <p>
+            For any question about your data, write to the project team at <strong>[team contact address]</strong>.
+        </p>
+    </div>
+</div>

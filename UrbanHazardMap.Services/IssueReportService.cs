@@ -181,10 +181,7 @@ private readonly ILogger<IssueReportService> _logger;
                 report.Status == ReportStatus.Approved)
                 .ExecuteUpdateAsync(setters => setters
                 .SetProperty(report => report.Status,
-                ReportStatus.Resolved)
-                .SetProperty(
-                    report => report.ReviewedAt,
-                    (DateTime ?)DateTime.UtcNow));
+                ReportStatus.Resolved));
             if(updatedRows==1) return true;
             else return false;
                     

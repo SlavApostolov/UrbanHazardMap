@@ -19,16 +19,13 @@ namespace UrbanHazardMap.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var model = new List<CategoryOptionViewModel>();
-            var temp = await _issueReportService.GetAllCategoriesAsync();
-            foreach(var temporary in temp)
+            var categories = await _issueReportService.GetAllCategoriesAsync();
+            var model = categories.Select(category => new CategoryOptionViewModel
             {
-                var t = new CategoryOptionViewModel();
-                t.Id = temporary.Id;
-                t.Title = temporary.Title;
-                t.MarkedHexColor = temporary.MarkedHexColor;
-                model.Add(t);
-            }
+                Id = category.Id,
+                Title = category.Title,
+                MarkedHexColor = category.MarkedHexColor
+            }).ToList();
             return View(model);
         }
 

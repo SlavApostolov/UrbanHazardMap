@@ -29,10 +29,15 @@
 
                 @foreach (CategoryOptionViewModel category in Model)
                 {
-                    <div class="category-filter">
-                        <input class="form-check-input" type="checkbox" data-category-id="@category.Id" id="@category.Id" onclick="applyFilters()">
-                        <ul><li style="color:@category.MarkedHexColor; font-size:x-large;"></li></ul> <label for="@category.Id">@category.Title</label>
-                    </div>
+                     <div class="category-filter">
+                        <input class="form-check-input" type="checkbox" data-category-id="category-@category.Id" id="category-@category.Id" onclick="applyFilters()">
+                        <label for="category-@category.Id">
+                            <span class="category-dot"
+                                  style="background-color: @category.MarkedHexColor">
+                            </span>
+                            @category.Title
+                        </label>
+                    </div> 
                 }
                 <hr />
                 <h5 class="filter-heading">Filter by Status</h5>
@@ -71,6 +76,7 @@
     <script>
         var map = L.map('map').setView([42.6977, 23.3219], 12);
         var markers=[]; var reportDetails=[];
+        var markerGroups = new L.markerClusterGroup();
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
@@ -85,20 +91,19 @@
             })
             .then(function (reports) {
                 reports.forEach(function (report) {
-                    var markerGroups = new L.markerClusterGroup();
                     var color = report.categories && report.categories.length > 0
                         ? report.categories[0].color
                         : '#3388ff';
                    if(report.status == "Approved")
                    var marker =  (L.circleMarker([report.latitude, report.longitude], {
-                        radius: 6,
+                        radius: 9,
                         color: color,
                         fillColor: color,
                         fillOpacity: 0.8
                     }));
                     else
                     var marker =  (L.circleMarker([report.latitude, report.longitude], {
-                                radius: 6,
+                                radius: 9,
                                 color: color,
                                 fillColor: color,
                                 fillOpacity: 0.3,
@@ -106,12 +111,11 @@
                             }));
                     markers.push(marker);
                     reportDetails.push(report);
-                    markerGroups.addLayer(marker);
-                        markerGroups.addTo(map)
-                        .bindPopup(buildReportPopup(report));
-                        
-                });
-                applyFilters();
+                    markerGroups.addLayer(marker)
+                    marker.bindPopup(buildReportPopup(report));
+                        });
+                 markerGroups.addTo(map);
+                 applyFilters();
             })
             .catch(function (error) {
                 console.error('Could not load reports:', error);
@@ -137,21 +141,26 @@ function applyFilters(){
           }
      }
      if(isChecked)
+     {
+     markerGroups.clearLayers();
         for(var marker of markers)
         {
-           map.removeLayer(marker);
                         var IssueCategories = reportDetails[specificIssue].categories;
                         for(var IssueCategory of IssueCategories)
-                            if((checkedIssuesIds.includes(IssueCategory.id.toString()) && checkedStatuses.length<1)
+                        {
+                            var IssueCategoryId = "category-" + IssueCategory.id.toString();
+                            if((checkedIssuesIds.includes(IssueCategoryId) && checkedStatuses.length<1)
                             ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.length<1)
-                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.includes(IssueCategory.id.toString())))
-                                                  { map.addLayer(marker); break;}
+                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.includes(IssueCategoryId)))
+                                                  { markerGroups.addLayer(marker); break;}
+                        }
             specificIssue++;
+        }
         }
      else
          for(var marker of markers)
          {
-             map.addLayer(marker);
+             markerGroups.addLayer(marker);
          }
 }
        
