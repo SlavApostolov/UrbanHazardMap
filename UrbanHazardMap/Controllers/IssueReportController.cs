@@ -1,10 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Composition;
 using System.Security.Claims;
 using UrbanHazardMap.Data;
 using UrbanHazardMap.Data.Models;
-using UrbanHazardMap.Models;
 using UrbanHazardMap.Services;
 using UrbanHazardMap.ViewModels;
 
