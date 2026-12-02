@@ -1,0 +1,136 @@
+﻿@using UrbanHazardMap.ViewModels
+@model List<MyReportViewModel>
+
+@{
+    ViewData["Title"] = "My Reports";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/user.css"
+          asp-append-version="true" />
+
+}
+
+<div class="dashboard">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">My Reports</h2>
+            <p class="text-muted mb-0">
+                Review your sent reports and see their status.
+            </p>
+        </div>
+    </div>
+
+    
+    <!-- Reports table -->
+    @if(Model.Count>0)
+    {
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Report</th>
+                                <th>Created (UTC)</th>
+                                <th>Reviewed (UTC)</th>
+                                <th>Status</th>
+                                <th>Rejection Reason</th>
+                                <th>Categories</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                          @foreach (var report in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@report.Title</strong>
+                                        <div class="text-muted small">
+                                            #@report.Id
+                                        </div>
+                                    </td>
+                                <td class="text-nowrap">
+                                    @report.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td class="text-nowrap">
+                                    @(@report.ReviewedAt != null ? @report.ReviewedAt?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm"): "Not reviewed yet.")
+                            </td>
+                                <td>
+                                    @switch(@report.Status.ToString())
+                                    {
+                                    case "Pending":
+                                    {
+                                    <span class="badge bg-warning text-dark">
+                                        @report.Status
+                                    </span> break;
+                                    }
+                                    case "Approved":
+                                    {
+                                        <span class="badge bg-success text-white">
+                                            @report.Status
+                                        </span> break;
+                                    }
+                                    case "Rejected":
+                                   {
+                                         <span class="badge bg-danger text-white">
+                                             @report.Status
+                                         </span>
+                                         break;
+                                    }
+                                    case "Resolved":
+                                    {
+                                       <span class="badge bg-secondary text-white">
+                                          @report.Status
+                                       </span>
+                                        break;
+                                      }
+                                    }
+                                </td>
+                                    <td>
+                                    @if (report.Status.ToString() == "Rejected")
+                                    @(report.RejectionReason!=null?"Rejection reason given":"No reason given")
+                                        </td>
+                                    <td>
+                                    @foreach (var category in report.Categories)
+                                    {
+                                        <div class="mb-1">
+                                            <span class="category-dot"
+                                                  style="background-color: @category.MarkedHexColor">
+                                            </span>
+                                            @category.Title
+                                        </div>
+                                    }
+                                </td>
+
+                               <td class="text-end">
+                                    <a asp-action="Details"
+                                       asp-route-id="@report.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View Details
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody> 
+                    </table>
+                </div>
+        </div>
+        </div>
+    }
+    else
+    {
+        <hr/>
+        <div class="CreateNew">
+        <h2 class="fw-bold mb-1">Seems like there are no reports here, cause you haven't created any!</h2>
+            <a asp-action="Create"
+               class="btn btn-sm btn-outline-primary">
+                Create a new report
+            </a>
+            </div>
+    }
+</div>

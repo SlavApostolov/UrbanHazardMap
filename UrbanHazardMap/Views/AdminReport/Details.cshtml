@@ -107,7 +107,7 @@
                         <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
                         @if (!string.IsNullOrEmpty(Model.RejectionReason))
                         {
-                            <div class="mt-1"><strong>Reason:</strong> <span class="report-description">@Model.RejectionReason</span></div>
+                            <div class="mt-1"><strong>Reason for rejection:</strong> <span class="report-description">@Model.RejectionReason</span></div>
                         }
                     </div>
                 }

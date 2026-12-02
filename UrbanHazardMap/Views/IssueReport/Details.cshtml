@@ -2,6 +2,10 @@
 @using UrbanHazardMap.ViewModels
 @model IssueReportDetailsViewModel
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
+}
+
 @{
     ViewData["Title"] = "Report details";
 
@@ -11,8 +15,8 @@
         "Pending" => "bg-warning text-dark",
         "Approved" => "bg-success",
         "Rejected" => "bg-danger",
-        "Resolved" => "bg-primary",
-        _ => "bg-secondary"
+        "Resolved" => "bg-secondary",
+        _ => "bg-primary"
     };
 }
 
@@ -56,6 +60,7 @@
                         }
                     </div>
                 }
+                
 
                 @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
                 {
@@ -78,6 +83,16 @@
                         </li>
                     }
                 </ul>
+                @if (status == "Rejected")
+                {
+                    <div class="alert alert-secondary mb-0">
+                        <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
+                        @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                        {
+                            <div class="mt-1"><strong>Reason for rejection:</strong> <span class="report-description">@Model.RejectionReason</span></div>
+                        }
+                    </div>
+                    }
             </div>
         </div>
     </div>

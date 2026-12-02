@@ -29,5 +29,7 @@ namespace UrbanHazardMap.Services
         Task<List<ReportNotification>> GetNotificationsAsync(int reportId);
 
         Task<bool> ResolveAsync(int id);
+
+        Task<List<IssueReport>> GetByUserAsync(string userId);
     }
 }
