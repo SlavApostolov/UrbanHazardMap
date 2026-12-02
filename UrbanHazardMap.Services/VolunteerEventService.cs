@@ -16,7 +16,7 @@ namespace UrbanHazardMap.Services
         public async Task<List<VolunteerEvent>> GetUpcomingAsync()
         {
             return await _context.VolunteerEvents
-                .Where(volunteerEvent => volunteerEvent.EventDate > DateTime.UtcNow)
+                .Where(volunteerEvent => volunteerEvent.EventDate >= DateTime.UtcNow)
                .OrderBy(volunteerEvent => volunteerEvent.EventDate)
                .Include(volunteerEvent => volunteerEvent.IssueReport)
                .ToListAsync();

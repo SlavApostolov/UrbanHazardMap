@@ -66,16 +66,16 @@ public static async Task SeedDemoReports(ApplicationDbContext context)
 
     var reports = new List<IssueReport>
     {
-        new IssueReport
-        {
-            Title = "Pothole in front of NDK",
-            Description = "A deep pothole in the bus lane in front of the National Palace of Culture.",
-            Latitude = 42.6868,
-            Longitude = 23.3187,
-            Status = ReportStatus.Approved,
-            CreatedAt = DateTime.UtcNow.AddDays(-6),
-            Categories = new List<Category> { road }
-        },
+        //new IssueReport
+        //{
+        //    Title = "Pothole in front of NDK",
+        //    Description = "A deep pothole in the bus lane in front of the National Palace of Culture.",
+        //    Latitude = 42.6868,
+        //    Longitude = 23.3187,
+        //    Status = ReportStatus.Approved,
+        //    CreatedAt = DateTime.UtcNow.AddDays(-6),
+        //    Categories = new List<Category> { road }
+        //},
         new IssueReport
         {
             Title = "Cracked facade near Sofia University",
@@ -226,38 +226,40 @@ public static List<Category> SeedCategories(
             }
 
             var issueReports = await context.IssueReports.ToListAsync();
-            if (issueReports.Count == 0)
-            {
-                return;
-            }
-            IssueReport Find(string title) => issueReports.First(issueReport => issueReport.Title == title);
+            IssueReport? Find(string title) => issueReports.FirstOrDefault(issueReport => issueReport.Title == title);
             var fallenTree = Find("Fallen tree in Borisova Gradina");
             var burntLight = Find("Dark street light at Lion's Bridge");
             var pothole = Find("Pothole in front of NDK");
             var fasade = Find("Cracked facade near Sofia University");
             var blockedRamp = Find("Blocked ramp at Serdika");
-            var volunteerEvents = new List<VolunteerEvent>()
-            {
-                new VolunteerEvent()
+
+            var volunteerEvents = new List<VolunteerEvent>();
+
+            if (fallenTree != null)
+                volunteerEvents.Add(new VolunteerEvent()
                 {
                     Title = "Moving the Fallen tree in Borisova Gradina",
                     Description = "We should get together and move the tree out of the way, so we can walk through the path!",
                     EventDate = DateTime.UtcNow.AddDays(+3),
-                    CreatedAt =DateTime.UtcNow.AddDays(+1),
+                    CreatedAt = DateTime.UtcNow.AddDays(+1),
                     IssueReportId = fallenTree.Id,
-                    IssueReport = fallenTree
-                },
-                new VolunteerEvent()
+                    IssueReport = fallenTree 
+                });
+
+            if(burntLight!=null)
+               volunteerEvents.Add(new VolunteerEvent()
                 {
                     Title = "Changing the light at Lion's Bridge",
                     Description = "The light was still out last i checked, so i am planning on changing it myself. Please come by, i could use the help.",
                     EventDate = DateTime.UtcNow.AddDays(+1),
                     MaxParticipants = 3,
-                    CreatedAt =DateTime.UtcNow,
+                    CreatedAt = DateTime.UtcNow,
                     IssueReportId = burntLight.Id,
                     IssueReport = burntLight
-                },
-                 new VolunteerEvent()
+                });
+
+            if(pothole!=null)
+                volunteerEvents.Add(new VolunteerEvent()
                 {
                     Title = "Filling the pothole.",
                     Description = "It's still there and it's annoying. Let's fill it up.",
@@ -266,27 +268,29 @@ public static List<Category> SeedCategories(
                     CreatedAt = DateTime.UtcNow.AddDays(-4),
                     IssueReportId = pothole.Id,
                     IssueReport = pothole
-                },
-                 new VolunteerEvent()
-                {
-                    Title = "Drop the facade",
-                    Description = "We should barrier of the path and drop it, so that it's gone!",
-                    EventDate = DateTime.UtcNow.AddDays(-1),
-                    MaxParticipants = 7,
-                    CreatedAt = DateTime.UtcNow.AddDays(-2),
-                    IssueReportId = fasade.Id,
-                    IssueReport = fasade
-                },
-                new VolunteerEvent()
-                {
-                    Title = "Unblock the ramp!",
-                    Description = "It's a pretty big problem that the path is blocked, because it's hard for me to into metro station Serdica. Could people come and fix this issue?",
-                    EventDate = DateTime.UtcNow.AddDays(+1),
-                    CreatedAt = DateTime.UtcNow,
-                    IssueReportId = blockedRamp.Id,
-                    IssueReport = blockedRamp
-                }
-            };
+                });
+
+            if (fasade != null)
+                    volunteerEvents.Add(new VolunteerEvent()
+                    {
+                        Title = "Drop the facade",
+                        Description = "We should barrier of the path and drop it, so that it's gone!",
+                        EventDate = DateTime.UtcNow.AddDays(-1),
+                        MaxParticipants = 7,
+                        CreatedAt = DateTime.UtcNow.AddDays(-2),
+                        IssueReportId = fasade.Id,
+                        IssueReport = fasade
+                    });
+            if (blockedRamp!=null)
+                        volunteerEvents.Add(new VolunteerEvent()
+                        {
+                            Title = "Unblock the ramp!",
+                            Description = "It's a pretty big problem that the path is blocked, because it's hard for me to into metro station Serdica. Could people come and fix this issue?",
+                            EventDate = DateTime.UtcNow.AddDays(+1),
+                            CreatedAt = DateTime.UtcNow,
+                            IssueReportId = blockedRamp.Id,
+                            IssueReport = blockedRamp
+                        });
             context.VolunteerEvents.AddRange(volunteerEvents);
             await context.SaveChangesAsync();
         }

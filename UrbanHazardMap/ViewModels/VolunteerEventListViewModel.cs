@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         public DateTime EventDate { get; set; }
         public int ReportId { get; set; }
