@@ -1,0 +1,80 @@
+﻿@using UrbanHazardMap.ViewModels
+@model List<VolunteerEventListViewModel>
+
+@{
+    ViewData["Title"] = "Volunteer Events";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/user.css"
+          asp-append-version="true" />
+
+}
+
+<div class="dashboard">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Upcoming Volunteer Events</h2>
+            <p class="text-muted mb-0">
+                See available events and what issues they are tied to.
+            </p>
+        </div>
+    </div>
+
+
+
+    <!-- Events table -->
+   @if (Model.Count > 0)
+    { 
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Date and Time (UTC)</th>
+                                <th>Related report</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var volunteerEvent in Model)
+                        {
+                            <tr>
+                                    <td>
+                                        <strong>@volunteerEvent.Title</strong>
+                                        <div class="text-muted small">
+                                            #@volunteerEvent.Id
+                                        </div>
+                                    </td>
+                                <td class="text-nowrap">
+                                    @volunteerEvent.EventDate.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td>
+                                    <a asp-controller="IssueReport" asp-action="Details"
+                                       asp-route-id="@volunteerEvent.ReportId">
+                                        @volunteerEvent.ReportTitle
+                                    </a>
+                                </td>
+                                <td class="text-nowrap">
+                                    @(volunteerEvent.MaxParticipants != null ? volunteerEvent.MaxParticipants +" people" : "Unlimited")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </div>
+    }
+    else
+    {
+        <div class="CreateNew">
+            <h2 class="fw-bold mb-1">Seems like there are no volunteer events available. Please check back later!</h2>
+        </div>
+    }
+</div>

@@ -1,10 +1,11 @@
 using Microsoft.AspNetCore.Identity;
-using UrbanHazardMap.Data;
-using UrbanHazardMap.Services;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
-using Microsoft.AspNetCore.Localization;
+using UrbanHazardMap.Data;
 using UrbanHazardMap.Infrastructure;
+using UrbanHazardMap.Services;
+using UrbanHazardMap.Services.Interfaces;
 
 namespace UrbanHazardMap
 {
@@ -28,6 +29,7 @@ namespace UrbanHazardMap
             builder.Services.AddScoped<IIssueReportService, IssueReportService>();
             builder.Services.AddScoped<IReportNotificationService,ReportNotificationService>();
             builder.Services.AddScoped<IPhotoStorageService,PhotoStorageService>();
+            builder.Services.AddScoped<IVolunteerEventService, VolunteerEventService>();
             builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("Email"));
 
