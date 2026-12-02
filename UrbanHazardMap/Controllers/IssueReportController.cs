@@ -44,6 +44,7 @@ public IssueReportController(
                 CreatedAt = userReport.CreatedAt,
                 Status = userReport.Status,
                 ReviewedAt = userReport.ReviewedAt,
+                RejectionReason = userReport.RejectionReason,
                 Categories = userReport.Categories.ToList()
             }).ToList();
             return View(model);
