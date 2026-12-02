@@ -66,16 +66,16 @@ public static async Task SeedDemoReports(ApplicationDbContext context)
 
     var reports = new List<IssueReport>
     {
-        //new IssueReport
-        //{
-        //    Title = "Pothole in front of NDK",
-        //    Description = "A deep pothole in the bus lane in front of the National Palace of Culture.",
-        //    Latitude = 42.6868,
-        //    Longitude = 23.3187,
-        //    Status = ReportStatus.Approved,
-        //    CreatedAt = DateTime.UtcNow.AddDays(-6),
-        //    Categories = new List<Category> { road }
-        //},
+        new IssueReport
+        {
+            Title = "Pothole in front of NDK",
+            Description = "A deep pothole in the bus lane in front of the National Palace of Culture.",
+            Latitude = 42.6868,
+            Longitude = 23.3187,
+            Status = ReportStatus.Approved,
+            CreatedAt = DateTime.UtcNow.AddDays(-6),
+            Categories = new List<Category> { road }
+        },
         new IssueReport
         {
             Title = "Cracked facade near Sofia University",
