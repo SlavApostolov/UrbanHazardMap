@@ -6,7 +6,7 @@ namespace UrbanHazardMap.Services
     {
         Task<List<Category>> GetAllCategoriesAsync();
 
-        Task<List<IssueReport>> GetApprovedAsync();
+        Task<List<IssueReport>> GetPublicAsync();
 
         Task<List<IssueReport>> GetByStatusAsync(ReportStatus status);
 
@@ -27,5 +27,7 @@ namespace UrbanHazardMap.Services
         Task<bool> RejectAsync(int id, string? reason);
 
         Task<List<ReportNotification>> GetNotificationsAsync(int reportId);
+
+        Task<bool> ResolveAsync(int id);
     }
 }

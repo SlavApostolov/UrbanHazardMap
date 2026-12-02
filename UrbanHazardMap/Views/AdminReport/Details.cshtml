@@ -76,6 +76,14 @@
                     }
                 </ul>
 
+                @if (status == "Approved")
+                {
+                    <div class="d-flex gap-2">
+                        <form method="post" asp-action="Resolve" asp-route-id="@Model.Id">
+                            <button type="submit" class="btn btn-success">Mark as resolved</button>
+                        </form>
+                    </div>
+                }
                 @if (status == "Pending")
                 {
                     <div class="d-flex gap-2">

@@ -1,6 +1,8 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 using UrbanHazardMap.Models;
+using UrbanHazardMap.Services;
+using UrbanHazardMap.ViewModels;
 
 namespace UrbanHazardMap.Controllers
 {
@@ -8,14 +10,23 @@ namespace UrbanHazardMap.Controllers
     {
         private readonly ILogger<HomeController> _logger;
 
-        public HomeController(ILogger<HomeController> logger)
+        private readonly IIssueReportService _issueReportService;
+        public HomeController(ILogger<HomeController> logger, IIssueReportService issueReportService)
         {
             _logger = logger;
+            _issueReportService = issueReportService;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var categories = await _issueReportService.GetAllCategoriesAsync();
+            var model = categories.Select(category => new CategoryOptionViewModel
+            {
+                Id = category.Id,
+                Title = category.Title,
+                MarkedHexColor = category.MarkedHexColor
+            }).ToList();
+            return View(model);
         }
 
         public IActionResult Privacy()

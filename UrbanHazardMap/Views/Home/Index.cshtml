@@ -1,10 +1,13 @@
-﻿
+﻿@using UrbanHazardMap.ViewModels
+@model List<CategoryOptionViewModel>
 @section Styles {
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet"
           href="~/css/dashboard.css"
           asp-append-version="true" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 }
 
 @{
@@ -24,23 +27,31 @@
 
                 <h5 class="filter-heading">Filter by Category</h5>
 
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="roads">
-                    <label for="roads">Road Infrastructure</label>
-                </div>
-
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="buildings">
-                    <label for="buildings">Buildings and Structures</label>
-                </div>
-
-                <div class="category-filter">
-                    <input class="form-check-input" type="checkbox" id="utilities">
-                    <label for="utilities">Public Utilities</label>
-                </div>
-
+                @foreach (CategoryOptionViewModel category in Model)
+                {
+                     <div class="category-filter">
+                        <input class="form-check-input" type="checkbox" data-category-id="category-@category.Id" id="category-@category.Id" onclick="applyFilters()">
+                        <label for="category-@category.Id">
+                            <span class="category-dot"
+                                  style="background-color: @category.MarkedHexColor">
+                            </span>
+                            @category.Title
+                        </label>
+                    </div> 
+                }
                 <hr />
+                <h5 class="filter-heading">Filter by Status</h5>
 
+                <div class="category-filter">
+                    <input class="form-check-input" type="checkbox" data-category-id="Approved" id="Approved" onclick="applyFilters()">
+                    <label for="Approved">Open</label>
+                </div>
+                <div class="category-filter">
+                    <input class="form-check-input" type="checkbox" data-category-id="Resolved" id="Resolved" onclick="applyFilters()">
+                    <label for="Resolved">Resolved</label>
+                </div>
+                <hr />
+                <p class="filter-subtitle">Legend: a solid dot is an Open issue and a faded dashed dot - Resolved issue</p>
                 <a class="report-button" asp-controller="IssueReport" asp-action="Create">
                     <i class="bi bi-plus-circle me-2"></i>
                     Report Issue
@@ -60,9 +71,12 @@
 </div>
 
 @section Scripts {
+       
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script>
         var map = L.map('map').setView([42.6977, 23.3219], 12);
-
+        var markers=[]; var reportDetails=[];
+        var markerGroups = new L.markerClusterGroup();
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
@@ -80,16 +94,28 @@
                     var color = report.categories && report.categories.length > 0
                         ? report.categories[0].color
                         : '#3388ff';
-
-                    L.circleMarker([report.latitude, report.longitude], {
+                   if(report.status == "Approved")
+                   var marker =  (L.circleMarker([report.latitude, report.longitude], {
                         radius: 9,
                         color: color,
                         fillColor: color,
                         fillOpacity: 0.8
-                    })
-                        .addTo(map)
-                        .bindPopup(buildReportPopup(report));
-                });
+                    }));
+                    else
+                    var marker =  (L.circleMarker([report.latitude, report.longitude], {
+                                radius: 9,
+                                color: color,
+                                fillColor: color,
+                                fillOpacity: 0.3,
+                                dashArray: '4,6'
+                            }));
+                    markers.push(marker);
+                    reportDetails.push(report);
+                    markerGroups.addLayer(marker)
+                    marker.bindPopup(buildReportPopup(report));
+                        });
+                 markerGroups.addTo(map);
+                 applyFilters();
             })
             .catch(function (error) {
                 console.error('Could not load reports:', error);
@@ -98,6 +124,45 @@
                 message.hidden = false;
             });
 
+function applyFilters(){
+     var checkboxes = document.getElementsByClassName("form-check-input");
+     var isChecked = false;
+     var specificIssue = 0;
+     var checkedIssuesIds = [];
+     var checkedStatuses = [];
+     for(var checkbox of checkboxes)
+     {
+         if(checkbox.checked == true)
+          {
+              isChecked = true; 
+              if(checkbox.id== "Approved" || checkbox.id=="Resolved")
+              checkedStatuses.push(checkbox.id);
+              else checkedIssuesIds.push(checkbox.id);
+          }
+     }
+     if(isChecked)
+     {
+     markerGroups.clearLayers();
+        for(var marker of markers)
+        {
+                        var IssueCategories = reportDetails[specificIssue].categories;
+                        for(var IssueCategory of IssueCategories)
+                        {
+                            var IssueCategoryId = "category-" + IssueCategory.id.toString();
+                            if((checkedIssuesIds.includes(IssueCategoryId) && checkedStatuses.length<1)
+                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.length<1)
+                            ||(checkedStatuses.includes(reportDetails[specificIssue].status) && checkedIssuesIds.includes(IssueCategoryId)))
+                                                  { markerGroups.addLayer(marker); break;}
+                        }
+            specificIssue++;
+        }
+        }
+     else
+         for(var marker of markers)
+         {
+             markerGroups.addLayer(marker);
+         }
+}
        
 function buildReportPopup(report) {
     var popup = document.createElement('div');
@@ -164,6 +229,12 @@ function buildReportPopup(report) {
 
         popup.appendChild(image);
     }
+
+     var status = document.createElement('p');
+     if(report.status == "Approved") status.textContent = "Status: Open";
+     else status.textContent = "Status: Resolved";
+     status.style.margin = '6px 0';
+     popup.appendChild(status);
 
     // Link to the full public details page of the report
     var detailsLink = document.createElement('a');
