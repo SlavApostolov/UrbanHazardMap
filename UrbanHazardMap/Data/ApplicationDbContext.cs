@@ -12,5 +12,7 @@ namespace UrbanHazardMap.Data
         }
 
         public DbSet<IssueReport> IssueReportsq { get; set; }
+        public DbSet<VolunteerEvent> VolunteerEvents { get; set; }
     }
+
 }
