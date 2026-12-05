@@ -1,0 +1,36 @@
+@model IEnumerable<UrbanHazardMap.Models.VolunteerEvent>
+
+@{
+    ViewData["Title"] = "Доброволчески събития";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Доброволчески събития</h2>
+        <a asp-action="Create" class="btn btn-success">+ Ново събитие</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Все още няма създадени доброволчески събития.</p>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var item in Model)
+            {
+                <div class="list-group-item">
+                    <h5>@item.Title</h5>
+                    <p class="mb-1">@item.Description</p>
+                    <small class="text-muted">
+                        Локация: @item.Location | Дата: @item.EventDate.ToString("dd.MM.yyyy HH:mm")
+                        @if (item.MaxVolunteers.HasValue)
+                        {
+                            <span> | Места: @item.MaxVolunteers</span>
+                        }
+                    </small>
+                </div>
+            }
+        </div>
+    }
+</div>
