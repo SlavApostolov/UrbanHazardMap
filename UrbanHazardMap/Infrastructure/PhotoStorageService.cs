@@ -1,6 +1,7 @@
 
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
 using SixLabors.ImageSharp.Processing;
 using UrbanHazardMap.Services;
 
@@ -93,6 +94,8 @@ namespace UrbanHazardMap.Infrastructure
                 image.Metadata.ExifProfile = null;
                 image.Metadata.IccProfile = null;
                 image.Metadata.XmpProfile = null;
+                image.Metadata.IptcProfile = null;
+                image.Metadata.GetPngMetadata().TextData.Clear();
 
                 await using var file = new FileStream(
                     fullPath,
@@ -109,7 +112,7 @@ namespace UrbanHazardMap.Infrastructure
                     await image.SaveAsJpegAsync(file, new JpegEncoder());
                 }
             }
-            catch (UnknownImageFormatException)
+            catch (ImageFormatException)
             {
                 throw new ArgumentException("The file content does not match its image type.");
             }

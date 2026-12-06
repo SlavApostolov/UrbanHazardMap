@@ -3,6 +3,9 @@ using Xunit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.FileProviders;
 using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Formats.Png.Chunks;
+using SixLabors.ImageSharp.Metadata.Profiles.Iptc;
 using SixLabors.ImageSharp.Metadata.Profiles.Exif;
 using SixLabors.ImageSharp.PixelFormats;
 using UrbanHazardMap.Infrastructure;
@@ -52,6 +55,84 @@ namespace UrbanHazardMap.Tests
                 {
                     Directory.Delete(root, recursive: true);
                 }
+            }
+        }
+
+        [Fact]
+        public async Task SaveAsync_RemovesIptcFromJpeg()
+        {
+            await using var source = new MemoryStream();
+            using (var image = new Image<Rgba32>(8, 8))
+            {
+                var iptc = new IptcProfile();
+                iptc.SetValue(IptcTag.City, "SecretCity");
+                image.Metadata.IptcProfile = iptc;
+                await image.SaveAsJpegAsync(source);
+            }
+
+            var saved = await SaveAndReadAsync(source, "phone.jpg");
+
+            Assert.Contains("SecretCity", Encoding.Latin1.GetString(source.ToArray()), StringComparison.Ordinal);
+            Assert.DoesNotContain("SecretCity", Encoding.Latin1.GetString(saved), StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task SaveAsync_RemovesTextMetadataFromPng()
+        {
+            await using var source = new MemoryStream();
+            using (var image = new Image<Rgba32>(8, 8))
+            {
+                image.Metadata.GetPngMetadata().TextData.Add(new PngTextData("Author", "SecretAuthor", string.Empty, string.Empty));
+                await image.SaveAsPngAsync(source);
+            }
+
+            var saved = await SaveAndReadAsync(source, "picture.png");
+
+            Assert.Contains("SecretAuthor", Encoding.Latin1.GetString(source.ToArray()), StringComparison.Ordinal);
+            Assert.DoesNotContain("SecretAuthor", Encoding.Latin1.GetString(saved), StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public async Task SaveAsync_DamagedImage_ThrowsArgumentException()
+        {
+            await using var source = new MemoryStream();
+            using (var image = new Image<Rgba32>(64, 64))
+            {
+                await using var whole = new MemoryStream();
+                await image.SaveAsPngAsync(whole);
+                source.Write(whole.ToArray(), 0, 40);
+            }
+
+            source.Position = 0;
+            var root = Path.Combine(Path.GetTempPath(), "uhm-photos-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+
+            try
+            {
+                var service = new PhotoStorageService(new TestWebHostEnvironment(root));
+                await Assert.ThrowsAsync<ArgumentException>(() => service.SaveAsync(source, "broken.png"));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
+            }
+        }
+
+        private static async Task<byte[]> SaveAndReadAsync(MemoryStream source, string fileName)
+        {
+            var root = Path.Combine(Path.GetTempPath(), "uhm-photos-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+
+            try
+            {
+                source.Position = 0;
+                var service = new PhotoStorageService(new TestWebHostEnvironment(root));
+                var storedPath = await service.SaveAsync(source, fileName);
+                return await File.ReadAllBytesAsync(Path.Combine(root, "wwwroot", "uploads", "reports", Path.GetFileName(storedPath)));
+            }
+            finally
+            {
+                Directory.Delete(root, recursive: true);
             }
         }
 
