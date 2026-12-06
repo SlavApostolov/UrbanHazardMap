@@ -20,7 +20,9 @@ Checked against the current project. An item is ticked only when it is already t
 
 - [ ] The demo uses only example data and a test mailbox, not real institutions.
   - Demo reports are inserted only when the application runs in Development.
+  - `Email:OverrideRecipient` in the settings sends every institution email to one address instead. It is empty by default, so it must be set to a test mailbox for the demo.
   - The seeded institutions are real organisations and the file stores their public contact addresses (`info@api.bg`, `dnsk@dnsk.bg`, and the others in `DbInitializer`). Those are not a test mailbox. This item stays open until the demo uses example institutions and one test mailbox.
 
 - [x] The team knows who answers a user who asks to remove a photo or a report (an admin, using Task 39).
   - The person is an administrator. On the admin report page, **Remove photo** deletes the file and clears the photo, and the report stays. A normal user cannot call that action. The Privacy notice tells the user to write to the team contact for this request.
+  - The contact address on the Privacy page is still the placeholder `[team contact address]`. The team must replace it with a real address before the demo.
