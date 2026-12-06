@@ -1,4 +1,8 @@
 
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Formats.Png;
+using SixLabors.ImageSharp.Processing;
 using UrbanHazardMap.Services;
 
 namespace UrbanHazardMap.Infrastructure
@@ -78,47 +82,61 @@ namespace UrbanHazardMap.Infrastructure
             }
 
             var safeExtension = isPng ? ".png" : ".jpg";
-
-            var fileName =$"{Guid.NewGuid():N}{safeExtension}";
-
+            var fileName = $"{Guid.NewGuid():N}{safeExtension}";
             var fullPath = Path.Combine(_uploadsFolder, fileName);
 
             buffer.Position = 0;
 
-            await using (var file = new FileStream(
-                fullPath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None))
+            try
             {
-                await buffer.CopyToAsync(file);
+                using var image = await Image.LoadAsync(buffer);
+                image.Mutate(operation => operation.AutoOrient());
+                image.Metadata.ExifProfile = null;
+                image.Metadata.IccProfile = null;
+                image.Metadata.XmpProfile = null;
+                image.Metadata.IptcProfile = null;
+                image.Metadata.GetPngMetadata().TextData.Clear();
+
+                await using var file = new FileStream(
+                    fullPath,
+                    FileMode.CreateNew,
+                    FileAccess.Write,
+                    FileShare.None);
+
+                if (isPng)
+                {
+                    await image.SaveAsPngAsync(file);
+                }
+                else
+                {
+                    await image.SaveAsJpegAsync(file, new JpegEncoder());
+                }
+            }
+            catch (ImageFormatException)
+            {
+                throw new ArgumentException("The file content does not match its image type.");
             }
 
             return $"/uploads/reports/{fileName}";
         }
 
+        public Task DeleteAsync(string photoPath)
+        {
+            var fullPath = TryGetStoredFilePath(photoPath);
+
+            if (fullPath != null && File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
+            }
+
+            return Task.CompletedTask;
+        }
+
         public Task<Stream?> OpenReadAsync(string photoPath)
         {
-            if (string.IsNullOrWhiteSpace(photoPath))
-            {
-                return Task.FromResult<Stream?>(null);
-            }
+            var fullPath = TryGetStoredFilePath(photoPath);
 
-            var fileName = Path.GetFileName(photoPath.Replace('\\', '/'));
-
-            var extension = Path.GetExtension(fileName);
-            var stem = Path.GetFileNameWithoutExtension(fileName);
-
-            if (!Guid.TryParseExact(stem, "N", out _) ||
-                (extension != ".jpg" &&
-                 extension != ".png"))
-            {
-                return Task.FromResult<Stream?>(null);
-            }
-
-            var fullPath = Path.Combine(_uploadsFolder, fileName);
-
-            if (!File.Exists(fullPath))
+            if (fullPath == null || !File.Exists(fullPath))
             {
                 return Task.FromResult<Stream?>(null);
             }
@@ -130,6 +148,26 @@ namespace UrbanHazardMap.Infrastructure
                 FileShare.Read);
 
             return Task.FromResult<Stream?>(stream);
+        }
+
+        private string? TryGetStoredFilePath(string photoPath)
+        {
+            if (string.IsNullOrWhiteSpace(photoPath))
+            {
+                return null;
+            }
+
+            var fileName = Path.GetFileName(photoPath.Replace('\\', '/'));
+            var extension = Path.GetExtension(fileName);
+            var stem = Path.GetFileNameWithoutExtension(fileName);
+
+            if (!Guid.TryParseExact(stem, "N", out _) ||
+                (extension != ".jpg" && extension != ".png"))
+            {
+                return null;
+            }
+
+            return Path.Combine(_uploadsFolder, fileName);
         }
     }
 }

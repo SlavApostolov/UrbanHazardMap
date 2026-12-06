@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrbanHazardMap.Data", "Urba
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrbanHazardMap.Services", "UrbanHazardMap.Services\UrbanHazardMap.Services.csproj", "{8DC5C9E2-D25E-4B54-B4A3-67F60386A8A3}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UrbanHazardMap.Tests", "UrbanHazardMap.Tests\UrbanHazardMap.Tests.csproj", "{7234FB53-3ABC-43E1-BA2F-FA3A837461CF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{8DC5C9E2-D25E-4B54-B4A3-67F60386A8A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8DC5C9E2-D25E-4B54-B4A3-67F60386A8A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8DC5C9E2-D25E-4B54-B4A3-67F60386A8A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7234FB53-3ABC-43E1-BA2F-FA3A837461CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7234FB53-3ABC-43E1-BA2F-FA3A837461CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7234FB53-3ABC-43E1-BA2F-FA3A837461CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7234FB53-3ABC-43E1-BA2F-FA3A837461CF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
