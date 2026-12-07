@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using System.Data;
 using UrbanHazardMap.Data;
 using UrbanHazardMap.Data.Models;
 using UrbanHazardMap.Services.Interfaces;
@@ -7,6 +9,7 @@ namespace UrbanHazardMap.Services
 {
     public class VolunteerEventService: IVolunteerEventService
     {
+        private const int MaxJoinAttempts = 3;
         private readonly ApplicationDbContext _context;
         public VolunteerEventService(ApplicationDbContext context)
         {
@@ -19,7 +22,135 @@ namespace UrbanHazardMap.Services
                 .Where(volunteerEvent => volunteerEvent.EventDate >= DateTime.UtcNow)
                .OrderBy(volunteerEvent => volunteerEvent.EventDate)
                .Include(volunteerEvent => volunteerEvent.IssueReport)
+               .Include(volunteerEvent => volunteerEvent.Participants)
                .ToListAsync();
+        }
+
+        public async Task<VolunteerEvent?> GetByIdAsync(int id)
+        {
+            return await _context.VolunteerEvents
+                .Include(volunteerEvent => volunteerEvent.IssueReport)
+                .Include(volunteerEvent => volunteerEvent.Participants)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(volunteerEvent => volunteerEvent.Id == id);
+        }
+
+        public async Task<JoinResult> JoinAsync(int eventId, string userId)
+        {
+            // When two requests collide, the database rejects one of them. Trying again
+            // gives the accurate answer (joined, already joined or full).
+            for (var attempt = 1; attempt <= MaxJoinAttempts; attempt++)
+            {
+                try
+                {
+                    return await TryJoinAsync(eventId, userId);
+                }
+                catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.UniqueViolation)
+                {
+                    // The same user clicked "Join" twice.
+                    return JoinResult.AlreadyJoined;
+                }
+                catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.SerializationFailure)
+                {
+                    _context.ChangeTracker.Clear();
+                }
+            }
+
+            // Still colliding after several attempts: the event is very busy.
+            return JoinResult.Full;
+        }
+
+        private async Task<JoinResult> TryJoinAsync(int eventId, string userId)
+        {
+            // Serializable: if two people take the last spot at the same moment,
+            // the database lets only one of the two transactions succeed.
+            await using var transaction = await _context.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var volunteerEvent = await _context.VolunteerEvents
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.Id == eventId);
+
+            if (volunteerEvent == null)
+            {
+                return JoinResult.NotFound;
+            }
+
+            if (volunteerEvent.EventDate <= DateTime.UtcNow)
+            {
+                return JoinResult.EventPassed;
+            }
+
+            var alreadyJoined = await _context.EventParticipants
+                .AnyAsync(p => p.VolunteerEventId == eventId && p.UserId == userId);
+
+            if (alreadyJoined)
+            {
+                return JoinResult.AlreadyJoined;
+            }
+
+            if (volunteerEvent.MaxParticipants.HasValue)
+            {
+                var taken = await _context.EventParticipants
+                    .CountAsync(p => p.VolunteerEventId == eventId);
+
+                if (taken >= volunteerEvent.MaxParticipants.Value)
+                {
+                    return JoinResult.Full;
+                }
+            }
+
+            _context.EventParticipants.Add(new EventParticipant
+            {
+                VolunteerEventId = eventId,
+                UserId = userId,
+                JoinedAt = DateTime.UtcNow
+            });
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return JoinResult.Joined;
+        }
+
+        public async Task<bool> LeaveAsync(int eventId, string userId)
+        {
+            var participant = await _context.EventParticipants
+                .FirstOrDefaultAsync(p => p.VolunteerEventId == eventId && p.UserId == userId);
+
+            if (participant == null)
+            {
+                return false;
+            }
+
+            _context.EventParticipants.Remove(participant);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // A double click: the other request already removed the row.
+            }
+
+            return true;
+        }
+
+        // The database error is usually wrapped inside other exceptions.
+        private static string? FindSqlState(Exception? exception)
+        {
+            while (exception != null)
+            {
+                if (exception is PostgresException postgresException)
+                {
+                    return postgresException.SqlState;
+                }
+
+                exception = exception.InnerException;
+            }
+
+            return null;
         }
     }
 }

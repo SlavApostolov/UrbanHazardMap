@@ -10,5 +10,6 @@
         public int ReportId { get; set; }
         public string ReportTitle { get; set; } = string.Empty;
         public int? MaxParticipants { get; set; }
+        public int ParticipantCount { get; set; }
     }
 }
