@@ -46,7 +46,9 @@
                         {
                             <tr>
                                     <td>
-                                        <strong>@volunteerEvent.Title</strong>
+                                        <strong>
+                                            <a asp-action="Details" asp-route-id="@volunteerEvent.Id">@volunteerEvent.Title</a>
+                                        </strong>
                                         <div class="text-muted small">
                                             #@volunteerEvent.Id
                                         </div>
@@ -61,7 +63,9 @@
                                     </a>
                                 </td>
                                 <td class="text-nowrap">
-                                    @(volunteerEvent.MaxParticipants != null ? volunteerEvent.MaxParticipants +" people" : "Unlimited")
+                                    @(volunteerEvent.MaxParticipants != null
+                                        ? $"{volunteerEvent.ParticipantCount} / {volunteerEvent.MaxParticipants}"
+                                        : $"{volunteerEvent.ParticipantCount} joined (unlimited)")
                                 </td>
                             </tr>
                         }

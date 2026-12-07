@@ -1,0 +1,67 @@
+﻿@using UrbanHazardMap.ViewModels
+@model VolunteerEventDetailsViewModel
+
+@{
+    ViewData["Title"] = "Volunteer event";
+}
+
+<a asp-action="Index" class="text-decoration-none">&larr; Back to all events</a>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-@(TempData["MessageType"] ?? "info") mt-3" role="alert">@message</div>
+}
+
+<div class="row mt-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="mb-1">@Model.Title</h2>
+                <p class="text-muted">@Model.EventDate.ToString("yyyy-MM-dd HH:mm") UTC</p>
+
+                <p class="report-description">@Model.Description</p>
+
+                <p class="mb-3">
+                    Related report:
+                    <a asp-controller="IssueReport" asp-action="Details" asp-route-id="@Model.ReportId">@Model.ReportTitle</a>
+                </p>
+
+                <p class="fw-bold">
+                    @if (Model.MaxParticipants.HasValue)
+                    {
+                        <span>@Model.ParticipantCount of @Model.MaxParticipants spots taken</span>
+                    }
+                    else
+                    {
+                        <span>@Model.ParticipantCount joined, unlimited spots</span>
+                    }
+                </p>
+
+                @if (Model.IsPast)
+                {
+                    <div class="alert alert-secondary mb-0">This event has already passed.</div>
+                }
+                else if (!Model.IsAuthenticated)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in to join this event</a>
+                }
+                else if (Model.HasJoined)
+                {
+                    <form method="post" asp-action="Leave" asp-route-id="@Model.Id" class="mb-0">
+                        <button type="submit" class="btn btn-outline-secondary">Leave</button>
+                    </form>
+                }
+                else if (Model.IsFull)
+                {
+                    <button type="button" class="btn btn-secondary" disabled>Event is full</button>
+                }
+                else
+                {
+                    <form method="post" asp-action="Join" asp-route-id="@Model.Id" class="mb-0">
+                        <button type="submit" class="btn btn-primary">Join</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
