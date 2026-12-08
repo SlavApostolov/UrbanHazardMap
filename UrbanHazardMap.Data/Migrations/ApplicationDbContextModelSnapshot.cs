@@ -270,6 +270,34 @@ namespace UrbanHazardMap.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("UrbanHazardMap.Data.Models.EventParticipant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("VolunteerEventId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("VolunteerEventId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("EventParticipants");
+                });
+
             modelBuilder.Entity("UrbanHazardMap.Data.Models.Institution", b =>
                 {
                     b.Property<int>("Id")
@@ -527,6 +555,25 @@ namespace UrbanHazardMap.Data.Migrations
                     b.Navigation("Institution");
                 });
 
+            modelBuilder.Entity("UrbanHazardMap.Data.Models.EventParticipant", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UrbanHazardMap.Data.Models.VolunteerEvent", "VolunteerEvent")
+                        .WithMany("Participants")
+                        .HasForeignKey("VolunteerEventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+
+                    b.Navigation("VolunteerEvent");
+                });
+
             modelBuilder.Entity("UrbanHazardMap.Data.Models.IssueReport", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "ReportedByUser")
@@ -597,6 +644,11 @@ namespace UrbanHazardMap.Data.Migrations
                     b.Navigation("Confirmations");
 
                     b.Navigation("VolunteerEvents");
+                });
+
+            modelBuilder.Entity("UrbanHazardMap.Data.Models.VolunteerEvent", b =>
+                {
+                    b.Navigation("Participants");
                 });
 #pragma warning restore 612, 618
         }
