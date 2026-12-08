@@ -27,6 +27,8 @@ namespace UrbanHazardMap.Data
         public DbSet<ReportNotification> ReportNotifications { get; set; }
     = null!;
 
+        public DbSet<EventParticipant> EventParticipants { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -79,6 +81,23 @@ namespace UrbanHazardMap.Data
                 .HasForeignKey(n => n.InstitutionId)
                 .OnDelete(DeleteBehavior.Restrict);
 });
+
+            modelBuilder.Entity<EventParticipant>()
+                .HasIndex(p => new { p.VolunteerEventId, p.UserId })
+                .IsUnique();
+
+            // When a user is deleted (GDPR, Task 37), their sign-ups are deleted too.
+            modelBuilder.Entity<EventParticipant>()
+                .HasOne(p => p.User)
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<EventParticipant>()
+                .HasOne(p => p.VolunteerEvent)
+                .WithMany(e => e.Participants)
+                .HasForeignKey(p => p.VolunteerEventId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

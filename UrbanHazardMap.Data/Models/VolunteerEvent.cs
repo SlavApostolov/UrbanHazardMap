@@ -22,5 +22,7 @@ namespace UrbanHazardMap.Data.Models
         public int IssueReportId { get; set; }
         [Required]
         public IssueReport IssueReport { get; set; }
+
+        public ICollection<EventParticipant> Participants { get; set; } = new List<EventParticipant>();
     }
 }
