@@ -30,6 +30,7 @@ namespace UrbanHazardMap
             builder.Services.AddScoped<IReportNotificationService,ReportNotificationService>();
             builder.Services.AddScoped<IPhotoStorageService,PhotoStorageService>();
             builder.Services.AddScoped<IVolunteerEventService, VolunteerEventService>();
+            builder.Services.AddScoped<IPersonalDataService, PersonalDataService>();
             builder.Services.Configure<EmailSettings>(
     builder.Configuration.GetSection("Email"));
 
