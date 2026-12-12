@@ -1,0 +1,143 @@
+﻿@page
+@model IndexModel
+
+@{
+    ViewData["Title"] = "Profile";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<div class="account-section-header">
+
+    <div class="account-section-icon">
+        <i class="bi bi-person-vcard"></i>
+    </div>
+
+    <div>
+        <h2>Personal profile</h2>
+
+        <p>
+            View and manage your personal account information.
+        </p>
+    </div>
+
+</div>
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<form id="profile-form"
+      method="post"
+      class="account-form">
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger"
+         role="alert">
+    </div>
+
+    <div class="account-form-heading">
+
+        <h3>Basic information</h3>
+
+        <p>
+            Keep your account information up to date.
+        </p>
+
+    </div>
+
+    <div class="account-field">
+
+        <label asp-for="Username">
+            Username
+        </label>
+
+        <div class="account-input-wrapper">
+
+            <i class="bi bi-person"></i>
+
+            <input asp-for="Username"
+                   class="form-control"
+                   disabled />
+
+            <i class="bi bi-lock account-input-lock"></i>
+
+        </div>
+
+        <small>
+            Your username cannot be changed here.
+        </small>
+
+    </div>
+
+    <div class="account-field">
+
+        <label asp-for="Input.PhoneNumber">
+            Phone number
+        </label>
+
+        <div class="account-input-wrapper">
+
+            <i class="bi bi-telephone"></i>
+
+            <input asp-for="Input.PhoneNumber"
+                   class="form-control"
+                   placeholder="Enter your phone number"
+                   autocomplete="tel" />
+
+        </div>
+
+        <span asp-validation-for="Input.PhoneNumber"
+              class="text-danger">
+        </span>
+
+        <small>
+            You can update or remove your phone number
+            at any time.
+        </small>
+
+    </div>
+
+    <div class="account-info-box">
+
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+
+            <strong>Manage your privacy</strong>
+
+            <p>
+                You can download your personal information
+                or manage your account data from the
+
+                <a asp-page="./PersonalData">
+                    Personal data
+                </a>
+
+                section.
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="account-form-actions">
+
+        <span class="account-save-note">
+            <i class="bi bi-info-circle"></i>
+            Review your information before saving.
+        </span>
+
+        <button id="update-profile-button"
+                type="submit"
+                class="btn account-save-button">
+
+            <i class="bi bi-check2-circle"></i>
+            Save changes
+
+        </button>
+
+    </div>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

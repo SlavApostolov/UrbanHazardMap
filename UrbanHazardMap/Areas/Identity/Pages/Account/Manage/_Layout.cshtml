@@ -1,0 +1,93 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    ViewData["FullWidth"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/account.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+}
+
+<div class="account-page">
+
+    <section class="account-hero">
+        <div class="account-container">
+
+            <div class="account-eyebrow">
+                <i class="bi bi-person-gear"></i>
+                ACCOUNT MANAGEMENT
+            </div>
+
+            <h1>My Account</h1>
+
+            <p>
+                Manage your personal information, security
+                preferences and privacy settings.
+            </p>
+
+        </div>
+    </section>
+
+    <div class="account-container account-content">
+
+        <aside class="account-sidebar">
+
+            <div class="account-user">
+
+                <div class="account-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+
+                <div class="account-user-info">
+
+                    <span class="account-user-role">
+                        @(User.IsInRole("Admin")
+                            ? "Administrator"
+                            : "Community member")
+                    </span>
+
+                    <span class="account-user-name">
+                        @User.Identity?.Name
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="account-sidebar-label">
+                ACCOUNT SETTINGS
+            </div>
+
+            <partial name="_ManageNav" />
+
+            <div class="account-sidebar-footer">
+
+                <i class="bi bi-shield-check"></i>
+
+                <div>
+                    <strong>Your privacy matters</strong>
+
+                    <p>
+                        Stay in control of your account
+                        and personal information.
+                    </p>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <section class="account-main">
+            @RenderBody()
+        </section>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

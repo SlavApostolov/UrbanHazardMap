@@ -1,26 +1,150 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿
+@using Microsoft.AspNetCore.Identity
+
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
 
-<ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
+    <div class="dropdown uhm-account">
+
+        <button class="uhm-account-toggle dropdown-toggle"
+                type="button"
+                id="accountDropdown"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+
+            <div class="uhm-account-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+
+            <div class="uhm-account-info">
+
+                <span class="uhm-account-name">
+                    My account
+                </span>
+
+                <span class="uhm-account-role">
+                    @(User.IsInRole("Admin")
+                        ? "Administrator"
+                        : "Community member")
+                </span>
+
+            </div>
+
+            <i class="bi bi-chevron-down uhm-account-chevron"></i>
+
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end uhm-account-menu"
+            aria-labelledby="accountDropdown">
+
+            <li>
+                <div class="uhm-account-menu-header">
+
+                    <span class="uhm-account-menu-label">
+                        Signed in as
+                    </span>
+
+                    <span class="uhm-account-email">
+                        @UserManager.GetUserName(User)
+                    </span>
+
+                </div>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Manage/Index">
+
+                    <i class="bi bi-person-circle"></i>
+                    My Profile
+
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area=""
+                   asp-controller="IssueReport"
+                   asp-action="Mine">
+
+                    <i class="bi bi-clipboard-data"></i>
+                    My Reports
+
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Manage/ChangePassword">
+
+                    <i class="bi bi-key"></i>
+                    Change Password
+
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Manage/PersonalData">
+
+                    <i class="bi bi-shield-lock"></i>
+                    Personal Data
+
+                </a>
+            </li>
+
+            <li>
+                <hr class="dropdown-divider" />
+            </li>
+
+            <li>
+
+                <form asp-area="Identity"
+                      asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                      method="post">
+
+                    <button type="submit"
+                            class="dropdown-item uhm-logout">
+
+                        <i class="bi bi-box-arrow-right"></i>
+                        Sign out
+
+                    </button>
+
+                </form>
+
+            </li>
+
+        </ul>
+
+    </div>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
+    <div class="uhm-auth-actions">
+
+        <a class="uhm-login-link"
+           asp-area="Identity"
+           asp-page="/Account/Login">
+
+            Sign in
+
+        </a>
+
+        <a class="uhm-register-link"
+           asp-area="Identity"
+           asp-page="/Account/Register">
+
+            <i class="bi bi-person-plus"></i>
+            Register
+
+        </a>
+
+    </div>
 }
-</ul>

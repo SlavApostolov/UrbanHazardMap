@@ -1,84 +1,528 @@
-﻿@using UrbanHazardMap.ViewModels
+﻿
+@using UrbanHazardMap.ViewModels
 @model List<VolunteerEventListViewModel>
 
 @{
     ViewData["Title"] = "Volunteer Events";
+    ViewData["FullWidth"] = true;
+
+    var totalEvents = Model.Count;
+
+    var totalParticipants = Model.Sum(e => e.ParticipantCount);
+
+    var availableEvents = Model.Count(e =>
+        !e.MaxParticipants.HasValue ||
+        e.ParticipantCount < e.MaxParticipants.Value);
 }
 
 @section Styles {
     <link rel="stylesheet"
-          href="~/css/user.css"
-          asp-append-version="true" />
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
+    <link rel="stylesheet"
+          href="~/css/VolunteerEvents.css"
+          asp-append-version="true" />
 }
 
-<div class="dashboard">
+<div class="ve-page">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Upcoming Volunteer Events</h2>
-            <p class="text-muted mb-0">
-                See available events and what issues they are tied to.
+    <!-- HERO -->
+
+    <section class="ve-hero">
+
+        <div class="ve-hero-inner">
+
+            <span class="ve-eyebrow">
+                <i class="bi bi-people"></i>
+                COMMUNITY IN ACTION
+            </span>
+
+            <h1>
+                Small actions.
+                <span>Real impact.</span>
+            </h1>
+
+            <p>
+                Join local volunteer initiatives and help build
+                a cleaner, safer and more accessible city.
+                Together, we can make a difference.
             </p>
+
+            <i class="bi bi-people ve-hero-decoration"
+               aria-hidden="true"></i>
+
+            <!-- STATISTICS -->
+
+            <div class="ve-stats">
+
+                <div class="ve-stat">
+
+                    <div class="ve-stat-icon">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+
+                    <div>
+                        <strong>@totalEvents</strong>
+                        <span>Upcoming events</span>
+                    </div>
+
+                </div>
+
+                <div class="ve-stat">
+
+                    <div class="ve-stat-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div>
+                        <strong>@totalParticipants</strong>
+                        <span>Event registrations</span>
+                    </div>
+
+                </div>
+
+                <div class="ve-stat">
+
+                    <div class="ve-stat-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </div>
+
+                    <div>
+                        <strong>@availableEvents</strong>
+                        <span>Events with availability</span>
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
+
+    </section>
+
+    <!-- MAIN CONTENT -->
+
+    <div class="ve-content">
+
+        <div class="ve-section-heading">
+
+            <div>
+
+                <span class="ve-section-label">
+                    GET INVOLVED
+                </span>
+
+                <h2>Explore upcoming events</h2>
+
+                <p>
+                    Find an initiative and become part of the change.
+                </p>
+
+            </div>
+
+            <span class="ve-result-count" id="eventCount">
+                @totalEvents events
+            </span>
+
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <!-- SEARCH AND FILTERS -->
+
+            <div class="ve-toolbar">
+
+                <div class="ve-search">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="search"
+                           id="eventSearch"
+                           placeholder="Search events or related hazards..."
+                           aria-label="Search volunteer events" />
+
+                </div>
+
+                <div class="ve-filter">
+
+                    <i class="bi bi-funnel"></i>
+
+                    <select id="capacityFilter"
+                            aria-label="Filter events by availability">
+
+                        <option value="all">All events</option>
+                        <option value="available">Available spots</option>
+                        <option value="full">Full events</option>
+                        <option value="unlimited">Unlimited capacity</option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            <!-- EVENT CARDS -->
+
+            <div class="ve-event-grid" id="eventGrid">
+
+                @foreach (var volunteerEvent in Model.OrderBy(e => e.EventDate))
+                {
+                    var eventDate = volunteerEvent.EventDate.ToUniversalTime();
+
+                    var isFull = volunteerEvent.MaxParticipants.HasValue &&
+                        volunteerEvent.ParticipantCount >= volunteerEvent.MaxParticipants.Value;
+
+                    var capacityPercentage =
+                        volunteerEvent.MaxParticipants.HasValue &&
+                        volunteerEvent.MaxParticipants.Value > 0
+                            ? Math.Min(100,
+                                volunteerEvent.ParticipantCount * 100.0 /
+                                volunteerEvent.MaxParticipants.Value)
+                            : 0;
+
+                    var remainingSpots = volunteerEvent.MaxParticipants.HasValue
+                        ? Math.Max(0, volunteerEvent.MaxParticipants.Value -
+                            volunteerEvent.ParticipantCount)
+                        : 0;
+
+                    <article class="ve-event-card"
+                             data-event-card
+                             data-title="@volunteerEvent.Title"
+                             data-report="@volunteerEvent.ReportTitle"
+                             data-capacity="@(isFull ? "full" : volunteerEvent.MaxParticipants.HasValue ? "available" : "unlimited")">
+
+                        <div class="ve-event-card-top">
+
+                            <div class="ve-date-box">
+
+                                <strong>@eventDate.ToString("dd")</strong>
+
+                                <span>
+                                    @eventDate.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture).ToUpperInvariant()
+                                </span>
+
+                            </div>
+
+                            <span class="ve-badge @(isFull ? "ve-badge-full" : "ve-badge-open")">
+
+                                <span class="ve-badge-dot"></span>
+
+                                @(isFull ? "Event full" : "Open for registration")
+
+                            </span>
+
+                        </div>
+
+                        <div class="ve-event-body">
+
+                            <span class="ve-event-reference">
+                                EVENT #@volunteerEvent.Id
+                            </span>
+
+                            <h3>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@volunteerEvent.Id">
+
+                                    @volunteerEvent.Title
+
+                                </a>
+
+                            </h3>
+
+                            <div class="ve-event-meta">
+
+                                <span>
+                                    <i class="bi bi-calendar3"></i>
+                                    @eventDate.ToString("dddd, dd MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-clock"></i>
+                                    @eventDate.ToString("HH:mm") UTC
+                                </span>
+
+                            </div>
+
+                            <!-- RELATED HAZARD -->
+
+                            <div class="ve-related-report">
+
+                                <div class="ve-related-icon">
+                                    <i class="bi bi-geo-alt"></i>
+                                </div>
+
+                                <div>
+
+                                    <span>RELATED HAZARD</span>
+
+                                    <a asp-controller="IssueReport"
+                                       asp-action="Details"
+                                       asp-route-id="@volunteerEvent.ReportId">
+
+                                        @volunteerEvent.ReportTitle
+                                        <i class="bi bi-arrow-up-right"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                            <!-- CAPACITY -->
+
+                            <div class="ve-capacity">
+
+                                <div class="ve-capacity-heading">
+
+                                    <span>
+                                        <i class="bi bi-people"></i>
+                                        Participants
+                                    </span>
+
+                                    <strong>
+
+                                        @if (volunteerEvent.MaxParticipants.HasValue)
+                                        {
+                                            <text>@volunteerEvent.ParticipantCount / @volunteerEvent.MaxParticipants</text>
+                                        }
+                                        else
+                                        {
+                                            <text>@volunteerEvent.ParticipantCount joined</text>
+                                        }
+
+                                    </strong>
+
+                                </div>
+
+                                @if (volunteerEvent.MaxParticipants.HasValue)
+                                {
+                                    <div class="ve-progress-track"
+                                         role="progressbar"
+                                         aria-label="Event capacity"
+                                         aria-valuenow="@capacityPercentage.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                         aria-valuemin="0"
+                                         aria-valuemax="100">
+
+                                        <div class="ve-progress-fill @(isFull ? "ve-progress-full" : "")"
+                                             style="width: @(capacityPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                        </div>
+
+                                    </div>
+
+                                    <span class="ve-capacity-note">
+
+                                        @if (isFull)
+                                        {
+                                            <text>All available spots are taken.</text>
+                                        }
+                                        else
+                                        {
+                                            <text>@remainingSpots @(remainingSpots == 1 ? "spot" : "spots") remaining</text>
+                                        }
+
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="ve-capacity-note">
+                                        <i class="bi bi-infinity"></i>
+                                        Unlimited participation
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                        <div class="ve-event-footer">
+
+                            <a asp-action="Details"
+                               asp-route-id="@volunteerEvent.Id"
+                               class="ve-button ve-button-primary ve-full-button">
+
+                                View event
+                                <i class="bi bi-arrow-right"></i>
+
+                            </a>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+            <!-- NO SEARCH RESULTS -->
+
+            <div id="noSearchResults"
+                 class="ve-empty-state"
+                 hidden>
+
+                <div class="ve-empty-icon">
+                    <i class="bi bi-search"></i>
+                </div>
+
+                <h3>No matching events</h3>
+
+                <p>
+                    Try another search term or change your filters.
+                </p>
+
+                <button type="button"
+                        id="resetFilters"
+                        class="ve-button ve-button-outline">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    Reset filters
+
+                </button>
+
+            </div>
+        }
+        else
+        {
+            <!-- EMPTY STATE -->
+
+            <div class="ve-empty-state">
+
+                <div class="ve-empty-icon">
+                    <i class="bi bi-calendar2-heart"></i>
+                </div>
+
+                <span class="ve-section-label">
+                    MORE OPPORTUNITIES ARE COMING
+                </span>
+
+                <h3>No upcoming events yet</h3>
+
+                <p>
+                    There are currently no volunteer events available.
+                    Check back later for new opportunities to help
+                    your community.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="ve-button ve-button-primary">
+
+                    <i class="bi bi-map"></i>
+                    Explore the hazard map
+
+                </a>
+
+            </div>
+        }
+
+        <!-- COMMUNITY CTA -->
+
+        <section class="ve-community-banner">
+
+            <div class="ve-community-icon">
+                <i class="bi bi-heart"></i>
+            </div>
+
+            <div>
+
+                <span class="ve-section-label">
+                    TOGETHER WE MAKE A DIFFERENCE
+                </span>
+
+                <h2>A safer city starts with us.</h2>
+
+                <p>
+                    Every reported hazard and every volunteer
+                    initiative contributes to a better urban environment.
+                </p>
+
+            </div>
+
+            <a asp-controller="IssueReport"
+               asp-action="Create"
+               class="ve-button ve-button-primary">
+
+                Report a hazard
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </section>
+
     </div>
 
-
-
-    <!-- Events table -->
-   @if (Model.Count > 0)
-    { 
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead>
-                            <tr>
-                                <th>Title</th>
-                                <th>Date and Time (UTC)</th>
-                                <th>Related report</th>
-                                <th>Capacity</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var volunteerEvent in Model)
-                        {
-                            <tr>
-                                    <td>
-                                        <strong>
-                                            <a asp-action="Details" asp-route-id="@volunteerEvent.Id">@volunteerEvent.Title</a>
-                                        </strong>
-                                        <div class="text-muted small">
-                                            #@volunteerEvent.Id
-                                        </div>
-                                    </td>
-                                <td class="text-nowrap">
-                                    @volunteerEvent.EventDate.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
-                                </td>
-                                <td>
-                                    <a asp-controller="IssueReport" asp-action="Details"
-                                       asp-route-id="@volunteerEvent.ReportId">
-                                        @volunteerEvent.ReportTitle
-                                    </a>
-                                </td>
-                                <td class="text-nowrap">
-                                    @(volunteerEvent.MaxParticipants != null
-                                        ? $"{volunteerEvent.ParticipantCount} / {volunteerEvent.MaxParticipants}"
-                                        : $"{volunteerEvent.ParticipantCount} joined (unlimited)")
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        </div>
-    }
-    else
-    {
-        <div class="CreateNew">
-            <h2 class="fw-bold mb-1">Seems like there are no volunteer events available. Please check back later!</h2>
-        </div>
-    }
 </div>
+
+@section Scripts {
+
+    <script>
+
+        const searchInput = document.getElementById('eventSearch');
+        const capacityFilter = document.getElementById('capacityFilter');
+        const eventCards = document.querySelectorAll('[data-event-card]');
+        const eventCount = document.getElementById('eventCount');
+        const noResults = document.getElementById('noSearchResults');
+        const resetFilters = document.getElementById('resetFilters');
+
+        function filterEvents() {
+
+            if (!searchInput || !capacityFilter) return;
+
+            const search = searchInput.value.trim().toLowerCase();
+            const capacity = capacityFilter.value;
+
+            let visibleCount = 0;
+
+            eventCards.forEach(function (card) {
+
+                const title = card.dataset.title.toLowerCase();
+                const report = card.dataset.report.toLowerCase();
+                const eventCapacity = card.dataset.capacity;
+
+                const matchesSearch =
+                    title.includes(search) ||
+                    report.includes(search);
+
+                const matchesCapacity =
+                    capacity === 'all' ||
+                    capacity === eventCapacity ||
+                    (capacity === 'available' &&
+                     eventCapacity === 'unlimited');
+
+                const isVisible =
+                    matchesSearch && matchesCapacity;
+
+                card.hidden = !isVisible;
+
+                if (isVisible) {
+                    visibleCount++;
+                }
+
+            });
+
+            eventCount.textContent =
+                visibleCount + (visibleCount === 1 ? ' event' : ' events');
+
+            noResults.hidden = visibleCount !== 0;
+
+        }
+
+        if (searchInput && capacityFilter) {
+
+            searchInput.addEventListener('input', filterEvents);
+
+            capacityFilter.addEventListener('change', filterEvents);
+
+            resetFilters.addEventListener('click', function () {
+
+                searchInput.value = '';
+                capacityFilter.value = 'all';
+
+                filterEvents();
+
+            });
+
+        }
+
+    </script>
+
+}
