@@ -1,15 +1,146 @@
+
 @{
     ViewData["Title"] = "Report submitted";
+    ViewData["FullWidth"] = true;
 }
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4 text-center">
-                <h2 class="mb-3">Thank you</h2>
-                <p class="mb-4">Your report has been submitted and is waiting for approval.</p>
-                <a class="btn btn-outline-secondary me-2" asp-controller="Home" asp-action="Index">Back to the map</a>
-                <a class="btn btn-success" asp-controller="IssueReport" asp-action="Create">Submit another report</a>
+
+@section Styles {
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/HazardReports.css"
+          asp-append-version="true" />
+
+}
+
+<div class="hr-success-page">
+
+    <div class="hr-success-background"></div>
+
+    <div class="hr-success-card">
+
+        <div class="hr-success-icon-wrapper">
+
+            <div class="hr-success-icon">
+
+                <i class="bi bi-check-lg"></i>
+
             </div>
+
         </div>
+
+        <span class="hr-success-label">
+            REPORT SUBMITTED SUCCESSFULLY
+        </span>
+
+        <h1>
+            Thank you for making
+            <span>a difference!</span>
+        </h1>
+
+        <p class="hr-success-description">
+
+            Your hazard report has been received and is now
+            waiting for administrator review.
+
+            Together, we are building a safer urban environment.
+
+        </p>
+
+        <div class="hr-success-divider"></div>
+
+        <h2>What happens next?</h2>
+
+        <div class="hr-progress">
+
+            <div class="hr-progress-step hr-progress-completed">
+
+                <div class="hr-progress-icon">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <strong>Submitted</strong>
+
+                <span>Report received</span>
+
+            </div>
+
+            <div class="hr-progress-line"></div>
+
+            <div class="hr-progress-step hr-progress-current">
+
+                <div class="hr-progress-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <strong>Under review</strong>
+
+                <span>Awaiting approval</span>
+
+            </div>
+
+            <div class="hr-progress-line"></div>
+
+            <div class="hr-progress-step">
+
+                <div class="hr-progress-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <strong>Published</strong>
+
+                <span>If approved</span>
+
+            </div>
+
+        </div>
+
+        <div class="hr-success-divider"></div>
+
+        <div class="hr-success-actions">
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="IssueReport"
+                   asp-action="Mine"
+                   class="hr-button hr-button-primary">
+
+                    <i class="bi bi-clipboard-data"></i>
+                    View my reports
+
+                </a>
+            }
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="hr-button hr-button-outline">
+
+                <i class="bi bi-map"></i>
+                Back to the map
+
+            </a>
+
+        </div>
+
+        <a asp-controller="IssueReport"
+           asp-action="Create"
+           class="hr-text-link hr-another-report">
+
+            Submit another report
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
     </div>
+
+    <div class="hr-success-footer">
+
+        <i class="bi bi-shield-check"></i>
+
+        Every report contributes to a safer community.
+
+    </div>
+
 </div>

@@ -1,123 +1,489 @@
-﻿@using System.Globalization
+﻿
+@using System.Globalization
 @using UrbanHazardMap.ViewModels
 @model IssueReportDetailsViewModel
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/user.css" asp-append-version="true" />
-}
-
 @{
     ViewData["Title"] = "Report details";
+    ViewData["FullWidth"] = true;
 
     var status = Model.Status;
-    var badgeClass = status switch
+
+    var statusClass = status switch
     {
-        "Pending" => "bg-warning text-dark",
-        "Approved" => "bg-success",
-        "Rejected" => "bg-danger",
-        "Resolved" => "bg-secondary",
-        _ => "bg-primary"
+        "Pending" => "hr-status-pending",
+        "Approved" => "hr-status-approved",
+        "Rejected" => "hr-status-rejected",
+        "Resolved" => "hr-status-resolved",
+        _ => "hr-status-default"
+    };
+
+    var statusIcon = status switch
+    {
+        "Pending" => "bi-clock",
+        "Approved" => "bi-check-circle",
+        "Rejected" => "bi-x-circle",
+        "Resolved" => "bi-shield-check",
+        _ => "bi-info-circle"
+    };
+
+    var statusDescription = status switch
+    {
+        "Pending" => "This report is waiting for administrator review.",
+        "Approved" => "This report has been approved and is visible on the public map.",
+        "Rejected" => "This report was reviewed but was not approved.",
+        "Resolved" => "The reported hazard has been marked as resolved.",
+        _ => "The current status of this report."
     };
 }
 
-<a asp-controller="Home" asp-action="Index" class="text-decoration-none">&larr; Back to the map</a>
+@section Styles {
 
-<div class="row mt-3">
-    <div class="col-lg-7 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h2 class="mb-0">@Model.Title</h2>
-                    <span class="badge @badgeClass">@status</span>
-                </div>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-                <p class="text-muted mb-4">
-                    Reported on @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC
-                </p>
+    <link rel="stylesheet"
+          href="~/css/HazardReports.css"
+          asp-append-version="true" />
 
-                <h5>Description</h5>
-                <p class="report-description">@Model.Description</p>
+}
 
-                @if (status == "Approved" || status == "Resolved")
-                {
-                    <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
-                        <span>
-                            <strong>@Model.ConfirmationCount</strong>
-                            @(Model.ConfirmationCount == 1 ? "person has" : "people have") confirmed this problem
-                        </span>
+<div class="hr-page">
 
-                        @if (Model.CanConfirm)
-                        {
-                            <form method="post" asp-action="Confirm" asp-route-id="@Model.Id" class="mb-0">
-                                <button type="submit" class="btn btn-sm @(Model.HasConfirmed ? "btn-outline-secondary" : "btn-primary")">
-                                    @(Model.HasConfirmed ? "Remove my confirmation" : "Confirm this problem")
-                                </button>
-                            </form>
-                        }
-                        else if (!Model.IsAuthenticated && status == "Approved")
-                        {
-                            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in to confirm this problem</a>
-                        }
+    <!-- HERO -->
+
+    <section class="hr-hero">
+
+        <div class="hr-hero-inner">
+
+            <span class="hr-eyebrow">
+
+                <i class="bi bi-geo-alt"></i>
+                URBAN HAZARD REPORT · #@Model.Id
+
+            </span>
+
+            <h1 class="hr-report-heading">@Model.Title</h1>
+
+            <div class="hr-hero-meta">
+
+                <span>
+
+                    <i class="bi bi-calendar3"></i>
+
+                    Reported on
+                    @Model.CreatedAt.ToUniversalTime().ToString("dd MMMM yyyy HH:mm")
+                    UTC
+
+                </span>
+
+                <span class="hr-status @statusClass">
+
+                    <i class="bi @statusIcon"></i>
+                    @status
+
+                </span>
+
+            </div>
+
+            <i class="bi bi-clipboard-data hr-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+
+    </section>
+
+    <div class="hr-content">
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="hr-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to the map
+
+        </a>
+
+        <div class="hr-details-layout">
+
+            <!-- MAIN REPORT INFORMATION -->
+
+            <div class="hr-details-main">
+
+                <article class="hr-card hr-detail-card">
+
+                    <div class="hr-card-heading">
+
+                        <div class="hr-feature-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+                            <h2>About this hazard</h2>
+                            <p>Information provided in the report.</p>
+                        </div>
+
                     </div>
-                }
-                
+
+                    <p class="hr-report-description">
+                        @Model.Description
+                    </p>
+
+                    <!-- COMMUNITY CONFIRMATIONS -->
+
+                    @if (status == "Approved" || status == "Resolved")
+                    {
+                        <div class="hr-confirmation-panel">
+
+                            <div class="hr-confirmation-info">
+
+                                <div class="hr-confirmation-icon">
+                                    <i class="bi bi-people"></i>
+                                </div>
+
+                                <div>
+
+                                    <strong class="hr-confirmation-count">
+                                        @Model.ConfirmationCount
+                                    </strong>
+
+                                    <span>
+                                        @(Model.ConfirmationCount == 1
+                                            ? "person has confirmed this problem"
+                                            : "people have confirmed this problem")
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            <p>
+                                Community confirmations help identify
+                                hazards that need attention.
+                            </p>
+
+                            @if (Model.CanConfirm)
+                            {
+                                <form method="post"
+                                      asp-action="Confirm"
+                                      asp-route-id="@Model.Id">
+
+                                    <button type="submit"
+                                            class="hr-button @(Model.HasConfirmed ? "hr-button-outline" : "hr-button-primary")">
+
+                                        <i class="bi @(Model.HasConfirmed ? "bi-check2-circle" : "bi-hand-thumbs-up")"></i>
+
+                                        @(Model.HasConfirmed
+                                            ? "Remove my confirmation"
+                                            : "Confirm this problem")
+
+                                    </button>
+
+                                </form>
+                            }
+                            else if (!Model.IsAuthenticated && status == "Approved")
+                            {
+                                <a asp-area="Identity"
+                                   asp-page="/Account/Login"
+                                   asp-route-returnUrl="@Context.Request.Path"
+                                   class="hr-button hr-button-primary">
+
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    Log in to confirm
+
+                                </a>
+                            }
+
+                        </div>
+                    }
+
+                </article>
+
+                <!-- PHOTO EVIDENCE -->
 
                 @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
                 {
-                    <div class="mt-4">
-                        <h5>Photo</h5>
-                        <img src="@Model.PhotoPath"
-                             alt="Photo attached to the hazard report"
-                             class="img-fluid rounded border"
-                             style="max-width: 100%; max-height: 400px; object-fit: contain;" />
-                    </div>
+                    <article class="hr-card hr-detail-card">
+
+                        <div class="hr-card-heading">
+
+                            <div class="hr-feature-icon">
+                                <i class="bi bi-camera"></i>
+                            </div>
+
+                            <div>
+                                <h2>Photo evidence</h2>
+                                <p>Image attached to the original report.</p>
+                            </div>
+
+                        </div>
+
+                        <a href="@Model.PhotoPath"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="hr-evidence-link">
+
+                            <img src="@Model.PhotoPath"
+                                 alt="Photo attached to the hazard report"
+                                 class="hr-evidence-photo"
+                                 loading="lazy" />
+
+                        </a>
+
+                        <p class="hr-photo-caption">
+
+                            <i class="bi bi-arrows-fullscreen"></i>
+                            Click the photo to view it in full size.
+
+                        </p>
+
+                    </article>
                 }
 
-                <h5 class="mt-4">Categories and responsible institutions</h5>
-                <ul class="list-group list-group-flush mb-0">
-                    @foreach (var category in Model.Categories)
-                    {
-                        <li class="list-group-item px-0">
-                            <span class="category-dot" style="background-color: @category.Color"></span><strong>@category.Title</strong>
-                            <div class="text-muted small">Responsible institution: @category.InstitutionName</div>
-                        </li>
-                    }
-                </ul>
+                <!-- REJECTION INFORMATION -->
+
                 @if (status == "Rejected")
                 {
-                    <div class="alert alert-secondary mb-0">
-                        <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
-                        @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                    <article class="hr-card hr-detail-card hr-rejection-card">
+
+                        <div class="hr-card-heading">
+
+                            <div class="hr-feature-icon hr-feature-red">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </div>
+
+                            <div>
+                                <h2>Review outcome</h2>
+                                <p>This report was not approved.</p>
+                            </div>
+
+                        </div>
+
+                        @if (Model.ReviewedAt.HasValue)
                         {
-                            <div class="mt-1"><strong>Reason for rejection:</strong> <span class="report-description">@Model.RejectionReason</span></div>
+                            <p class="hr-review-date">
+
+                                Reviewed on
+                                @Model.ReviewedAt.Value.ToUniversalTime().ToString("dd MMM yyyy HH:mm")
+                                UTC
+
+                            </p>
                         }
-                    </div>
-                    }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+                        {
+                            <strong>Reason for rejection</strong>
+
+                            <p class="hr-report-description">
+                                @Model.RejectionReason
+                            </p>
+                        }
+                        else
+                        {
+                            <p>No rejection reason was provided.</p>
+                        }
+
+                    </article>
+                }
+
             </div>
+
+            <!-- RIGHT SIDEBAR -->
+
+            <aside class="hr-details-sidebar">
+
+                <!-- MAP -->
+
+                <article class="hr-card hr-detail-card">
+
+                    <div class="hr-card-heading">
+
+                        <div class="hr-feature-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+                            <h2>Hazard location</h2>
+                            <p>Reported geographical position.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-map-container">
+                        <div id="detailsMap"></div>
+                    </div>
+
+                    <div class="hr-map-coordinates">
+
+                        <div>
+                            <span>Latitude</span>
+                            <strong>
+                                @Model.Latitude.ToString("0.000000", CultureInfo.InvariantCulture)
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Longitude</span>
+                            <strong>
+                                @Model.Longitude.ToString("0.000000", CultureInfo.InvariantCulture)
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            id="copyCoordinates"
+                            class="hr-button hr-button-outline hr-full-button">
+
+                        <i class="bi bi-copy"></i>
+                        Copy coordinates
+
+                    </button>
+
+                    <span id="copyFeedback"
+                          class="hr-copy-feedback"
+                          aria-live="polite"></span>
+
+                </article>
+
+                <!-- CATEGORIES AND INSTITUTIONS -->
+
+                <article class="hr-card hr-detail-card">
+
+                    <div class="hr-card-heading">
+
+                        <div class="hr-feature-icon">
+                            <i class="bi bi-buildings"></i>
+                        </div>
+
+                        <div>
+                            <h2>Responsible institutions</h2>
+                            <p>Categories associated with this report.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-institution-list">
+
+                        @foreach (var category in Model.Categories)
+                        {
+                            <div class="hr-institution-item">
+
+                                <span class="hr-category-dot"
+                                      style="background-color: @category.Color">
+                                </span>
+
+                                <div>
+
+                                    <strong>@category.Title</strong>
+
+                                    <span>Responsible institution</span>
+
+                                    <p>@category.InstitutionName</p>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </article>
+
+                <!-- STATUS INFORMATION -->
+
+                <article class="hr-card hr-detail-card">
+
+                    <div class="hr-card-heading">
+
+                        <div class="hr-feature-icon">
+                            <i class="bi bi-activity"></i>
+                        </div>
+
+                        <div>
+                            <h2>Report status</h2>
+                            <p>Current progress of this report.</p>
+                        </div>
+
+                    </div>
+
+                    <span class="hr-status @statusClass">
+
+                        <i class="bi @statusIcon"></i>
+                        @status
+
+                    </span>
+
+                    <p class="hr-status-description">
+                        @statusDescription
+                    </p>
+
+                    @if (Model.ReviewedAt.HasValue)
+                    {
+                        <div class="hr-review-date">
+
+                            <i class="bi bi-calendar-check"></i>
+
+                            Reviewed on
+                            @Model.ReviewedAt.Value.ToUniversalTime().ToString("dd MMM yyyy HH:mm")
+                            UTC
+
+                        </div>
+                    }
+
+                </article>
+
+            </aside>
+
         </div>
+
     </div>
 
-    <div class="col-lg-5 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-2">
-                <div id="detailsMap" class="details-map"></div>
-                <div class="text-muted small px-2 pt-2">
-                    @Model.Latitude.ToString("0.000000", CultureInfo.InvariantCulture), @Model.Longitude.ToString("0.000000", CultureInfo.InvariantCulture)
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
 @section Scripts {
+
     <script>
-        const position = [@Model.Latitude.ToString(CultureInfo.InvariantCulture), @Model.Longitude.ToString(CultureInfo.InvariantCulture)];
-        const map = L.map('detailsMap', { scrollWheelZoom: false }).setView(position, 15);
+
+        const position = [
+            @Model.Latitude.ToString(CultureInfo.InvariantCulture),
+            @Model.Longitude.ToString(CultureInfo.InvariantCulture)
+        ];
+
+        const map = L.map('detailsMap', {
+            scrollWheelZoom: false
+        }).setView(position, 15);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         L.marker(position).addTo(map);
+
+        const copyButton = document.getElementById('copyCoordinates');
+        const copyFeedback = document.getElementById('copyFeedback');
+
+        copyButton.addEventListener('click', async function () {
+
+            const coordinates =
+                position[0].toFixed(6) + ', ' +
+                position[1].toFixed(6);
+
+            try {
+
+                await navigator.clipboard.writeText(coordinates);
+
+                copyFeedback.textContent = 'Coordinates copied successfully.';
+
+            } catch (error) {
+
+                copyFeedback.textContent =
+                    'Copy manually: ' + coordinates;
+
+            }
+
+        });
+
     </script>
+
 }

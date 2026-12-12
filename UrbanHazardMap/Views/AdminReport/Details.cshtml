@@ -1,230 +1,784 @@
+
 @using System.Globalization
 @using UrbanHazardMap.ViewModels
 @model AdminReportDetailsViewModel
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
-}
-
 @{
     ViewData["Title"] = "Review Report";
+    ViewData["FullWidth"] = true;
 
     var status = Model.Status.ToString();
+
     var badgeClass = status switch
     {
-        "Pending" => "bg-warning text-dark",
-        "Approved" => "bg-success",
-        "Rejected" => "bg-danger",
-        _ => "bg-secondary"
+        "Pending" => "adm-status-pending",
+        "Approved" => "adm-status-approved",
+        "Rejected" => "adm-status-rejected",
+        "Resolved" => "adm-status-resolved",
+        _ => "adm-status-resolved"
     };
-    var reporter = string.IsNullOrEmpty(Model.ReporterEmail) ? "Unknown" : Model.ReporterEmail;
-}
-<a asp-action="Index"
-   asp-route-tab="@(Model.Status == "Approved" ? "approved" : "pending")"
-   class="text-decoration-none">
-    &larr; Back to reports
-</a>
 
-@if (TempData["Message"] is string message)
-{
-    <div class="alert alert-@(TempData["MessageType"] ?? "info") alert-dismissible fade show mt-3" role="alert">
-        @message
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-}
-<div class="row mt-3">
-    <div class="col-lg-7 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <h2 class="mb-0">@Model.Title</h2>
-                    <span class="badge @badgeClass">@status</span>
-                </div>
-
-                <p class="text-muted mb-4">
-                    Reported by @reporter on @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC
-                </p>
-
-                <h5>Description</h5>
-                <p class="report-description">@Model.Description</p>
-
-@if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
-{
-    <div class="mt-4">
-        <h5>Attached Photo</h5>
-
-        <img src="@Model.PhotoPath"
-             alt="Photo attached to the hazard report"
-             class="img-fluid rounded border"
-             style="max-width: 100%; max-height: 400px; object-fit: contain;" />
-
-        <p class="text-muted small mt-2">
-            Please check that the photo does not contain
-            identifiable faces or vehicle registration plates.
-        </p>
-
-        <form method="post"
-              asp-action="RemovePhoto"
-              asp-route-id="@Model.Id"
-              class="mt-3"
-              onsubmit="return confirm('Remove this photo from the report?');">
-            <button type="submit" class="btn btn-outline-danger">Remove photo</button>
-        </form>
-    </div>
+    var reporter = string.IsNullOrEmpty(Model.ReporterEmail)
+        ? "Unknown"
+        : Model.ReporterEmail;
 }
 
-                <h5 class="mt-4">Categories and responsible institutions</h5>
-                <ul class="list-group list-group-flush mb-4">
-                    @foreach (var category in Model.Categories)
+@section Styles {
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+}
+
+<div class="adm-page">
+
+
+    <section class="adm-hero">
+
+        <div class="adm-hero-inner">
+
+            <span class="adm-eyebrow">
+
+                <i class="bi bi-shield-check"></i>
+                REPORT MODERATION · #@Model.Id
+
+            </span>
+
+            <h1>@Model.Title</h1>
+
+            <div class="adm-hero-meta">
+
+                <span>
+                    <i class="bi bi-person-circle"></i>
+                    @reporter
+                </span>
+
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    @Model.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture) UTC
+                </span>
+
+                <span class="adm-status @badgeClass">
+
+                    <span class="adm-status-dot"></span>
+                    @status
+
+                </span>
+
+            </div>
+
+            <i class="bi bi-shield-check adm-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+
+    </section>
+
+    <div class="adm-content">
+
+        <a asp-action="Index"
+           asp-route-tab="@(status == "Approved" ? "approved" : "pending")"
+           class="adm-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to reports
+
+        </a>
+
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-@(TempData["MessageType"] ?? "info") alert-dismissible fade show adm-alert"
+                 role="alert">
+
+                <i class="bi bi-info-circle me-2"></i>
+                @message
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+        <div class="adm-details-layout">
+
+
+            <div class="adm-details-main">
+
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+                            <h2>Report information</h2>
+                            <p>Details submitted by the reporter.</p>
+                        </div>
+
+                    </div>
+
+                    <span class="adm-section-label">
+                        DESCRIPTION
+                    </span>
+
+                    <p class="adm-description">
+                        @Model.Description
+                    </p>
+
+                    <div class="adm-information-grid">
+
+                        <div class="adm-information-item">
+
+                            <i class="bi bi-person"></i>
+
+                            <div>
+                                <span>Reported by</span>
+                                <strong>@reporter</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="adm-information-item">
+
+                            <i class="bi bi-calendar-event"></i>
+
+                            <div>
+
+                                <span>Submission date</span>
+
+                                <strong>
+                                    @Model.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm") UTC
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+                {
+                    <article class="adm-card">
+
+                        <div class="adm-card-heading">
+
+                            <div class="adm-icon adm-icon-success">
+                                <i class="bi bi-image"></i>
+                            </div>
+
+                            <div>
+                                <h2>Attached photo</h2>
+                                <p>Visual evidence of the reported hazard.</p>
+                            </div>
+
+                        </div>
+
+                        <div class="adm-photo-wrapper">
+
+                            <img src="@Model.PhotoPath"
+                                 alt="Photo attached to the hazard report"
+                                 class="adm-report-photo" />
+
+                        </div>
+
+                        <div class="adm-notice adm-notice-warning">
+
+                            <i class="bi bi-shield-exclamation"></i>
+
+                            <div>
+
+                                <strong>Privacy inspection</strong>
+
+                                <p>
+                                    Please check that the photo does not
+                                    contain identifiable faces or vehicle
+                                    registration plates.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <form method="post"
+                              asp-action="RemovePhoto"
+                              asp-route-id="@Model.Id"
+                              onsubmit="return confirm('Remove this photo from the report?');">
+
+                            <button type="submit"
+                                    class="adm-button adm-button-danger">
+
+                                <i class="bi bi-trash3"></i>
+                                Remove photo
+
+                            </button>
+
+                        </form>
+
+                    </article>
+                }
+
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-diagram-3"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Responsible institutions</h2>
+
+                            <p>
+                                Hazard categories and assigned institutions.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="adm-institution-list">
+
+                        @foreach (var category in Model.Categories)
+                        {
+                            <div class="adm-institution-item">
+
+                                <div class="adm-institution-icon"
+                                     style="color: @category.Color">
+
+                                    <i class="bi bi-building"></i>
+
+                                </div>
+
+                                <div class="adm-institution-content">
+
+                                    <span class="adm-institution-category">
+
+                                        <span class="adm-category-dot"
+                                              style="background-color: @category.Color">
+                                        </span>
+
+                                        @category.Title
+
+                                    </span>
+
+                                    <strong>
+                                        @category.InstitutionName
+                                    </strong>
+
+                                    <span class="adm-reference">
+                                        Responsible institution
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </article>
+
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-envelope-check"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Institution notifications</h2>
+
+                            <p>
+                                Monitor notification attempts and delivery results.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    @if (Model.Notifications == null || !Model.Notifications.Any())
                     {
-                        <li class="list-group-item px-0">
-                            <span class="category-dot" style="background-color: @category.Color"></span><strong>@category.Title</strong>
-                            <div class="text-muted small">Responsible institution: @category.InstitutionName</div>
-                        </li>
+                        <div class="adm-notification-empty">
+
+                            <i class="bi bi-envelope"></i>
+
+                            <h3>No notifications yet</h3>
+
+                            <p>
+                                No institution notifications have been sent yet.
+                            </p>
+
+                        </div>
                     }
-                </ul>
+                    else
+                    {
+                        <div class="adm-notification-summary">
 
-                @if (status == "Approved")
-                {
-                    <div class="d-flex gap-2">
-                        <form method="post" asp-action="Resolve" asp-route-id="@Model.Id">
-                            <button type="submit" class="btn btn-success">Mark as resolved</button>
-                        </form>
-                    </div>
-                }
-                @if (status == "Pending")
-                {
-                    <div class="d-flex gap-2">
-                        <form method="post" asp-action="Approve" asp-route-id="@Model.Id">
-                            <button type="submit" class="btn btn-success">Approve</button>
-                        </form>
-                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#rejectForm" aria-expanded="false" aria-controls="rejectForm">Reject</button>
+                            <div class="adm-notification-stat">
+
+                                <span>Total attempts</span>
+
+                                <strong>
+                                    @Model.Notifications.Count()
+                                </strong>
+
+                            </div>
+
+                            <div class="adm-notification-stat">
+
+                                <span>Successful</span>
+
+                                <strong class="adm-text-success">
+                                    @Model.Notifications.Count(n => n.IsSuccessful)
+                                </strong>
+
+                            </div>
+
+                            <div class="adm-notification-stat">
+
+                                <span>Failed</span>
+
+                                <strong class="adm-text-danger">
+                                    @Model.Notifications.Count(n => !n.IsSuccessful)
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="table-responsive">
+
+                            <table class="adm-table adm-notification-table">
+
+                                <thead>
+                                    <tr>
+                                        <th>Institution</th>
+                                        <th>Sent at (UTC)</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var notification in Model.Notifications)
+                                    {
+                                        <tr>
+
+                                            <td>
+
+                                                <strong>
+                                                    @notification.Institution?.Name
+                                                </strong>
+
+                                            </td>
+
+                                            <td class="text-nowrap">
+
+                                                <strong class="adm-date">
+                                                    @notification.SentAt.ToUniversalTime().ToString("yyyy-MM-dd")
+                                                </strong>
+
+                                                <span class="adm-reference">
+                                                    @notification.SentAt.ToUniversalTime().ToString("HH:mm:ss") UTC
+                                                </span>
+
+                                            </td>
+
+                                            <td>
+
+                                                @if (notification.IsSuccessful)
+                                                {
+                                                    <span class="adm-status adm-status-approved">
+
+                                                        <i class="bi bi-check-circle"></i>
+                                                        Successful
+
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="adm-status adm-status-rejected">
+
+                                                        <i class="bi bi-x-circle"></i>
+                                                        Failed
+
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                        </tr>
+
+                                        @if (!notification.IsSuccessful &&
+                                             !string.IsNullOrWhiteSpace(notification.Error))
+                                        {
+                                            <tr>
+
+                                                <td colspan="3">
+
+                                                    <div class="adm-notice adm-notice-danger">
+
+                                                        <i class="bi bi-exclamation-circle"></i>
+
+                                                        <div>
+
+                                                            <strong>Notification error</strong>
+
+                                                            <p>@notification.Error</p>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                </td>
+
+                                            </tr>
+                                        }
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    }
+
+                </article>
+
+            </div>
+
+            <!-- SIDEBAR -->
+
+            <aside class="adm-details-sidebar">
+
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                        <div>
+                            <h2>Moderation actions</h2>
+                            <p>Manage the report's current status.</p>
+                        </div>
+
                     </div>
 
-                    <div class="collapse mt-3" id="rejectForm">
-                        <form method="post" asp-action="Reject" asp-route-id="@Model.Id">
-                            <label for="reason" class="form-label">Reason (optional)</label>
-                            <textarea id="reason" name="reason" class="form-control mb-2" rows="3" maxlength="500" placeholder="Why is this report rejected?"></textarea>
-                            <button type="submit" class="btn btn-danger">Confirm rejection</button>
-                        </form>
+                    <div class="adm-current-status">
+
+                        <span class="adm-section-label">
+                            CURRENT STATUS
+                        </span>
+
+                        <span class="adm-status @badgeClass">
+
+                            <span class="adm-status-dot"></span>
+                            @status
+
+                        </span>
+
                     </div>
-                }
-                else
-                {
-                    <div class="alert alert-secondary mb-0">
-                        <div>This report was reviewed @(Model.ReviewedAt.HasValue ? "on " + Model.ReviewedAt.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : "earlier").</div>
+
+                    @if (status == "Pending")
+                    {
+                        <div class="adm-notice adm-notice-warning">
+
+                            <i class="bi bi-hourglass-split"></i>
+
+                            <div>
+
+                                <strong>Awaiting moderation</strong>
+
+                                <p>
+                                    Review the report information,
+                                    location and attached photo
+                                    before making a decision.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <form method="post"
+                              asp-action="Approve"
+                              asp-route-id="@Model.Id">
+
+                            <button type="submit"
+                                    class="adm-button adm-button-primary adm-full-button">
+
+                                <i class="bi bi-check-circle"></i>
+                                Approve report
+
+                            </button>
+
+                        </form>
+
+                        <button type="button"
+                                class="adm-button adm-button-danger adm-full-button mt-3"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#rejectForm"
+                                aria-expanded="false"
+                                aria-controls="rejectForm">
+
+                            <i class="bi bi-x-circle"></i>
+                            Reject report
+
+                        </button>
+
+                        <div class="collapse mt-3" id="rejectForm">
+
+                            <form method="post"
+                                  asp-action="Reject"
+                                  asp-route-id="@Model.Id"
+                                  class="adm-rejection-form">
+
+                                <label for="reason" class="form-label">
+                                    Reason for rejection (optional)
+                                </label>
+
+                                <textarea id="reason"
+                                          name="reason"
+                                          class="form-control"
+                                          rows="4"
+                                          maxlength="500"
+                                          placeholder="Explain why this report is being rejected..."></textarea>
+
+                                <span class="adm-reference mt-2 mb-3">
+                                    Maximum 500 characters
+                                </span>
+
+                                <button type="submit"
+                                        class="adm-button adm-button-solid-danger adm-full-button">
+
+                                    Confirm rejection
+
+                                </button>
+
+                            </form>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="adm-notice @(status == "Rejected" ? "adm-notice-danger" : "adm-notice-neutral")">
+
+                            <i class="bi bi-info-circle"></i>
+
+                            <div>
+
+                                <strong>Review completed</strong>
+
+                                <p>
+                                    This report was reviewed
+                                    @(Model.ReviewedAt.HasValue
+                                        ? "on " + Model.ReviewedAt.Value.ToUniversalTime().ToString("yyyy-MM-dd HH:mm") + " UTC"
+                                        : "earlier").
+                                </p>
+
+                            </div>
+
+                        </div>
+
                         @if (!string.IsNullOrEmpty(Model.RejectionReason))
                         {
-                            <div class="mt-1"><strong>Reason for rejection:</strong> <span class="report-description">@Model.RejectionReason</span></div>
+                            <div class="adm-rejection-reason">
+
+                                <span class="adm-section-label">
+                                    REJECTION REASON
+                                </span>
+
+                                <p class="adm-description">
+                                    @Model.RejectionReason
+                                </p>
+
+                            </div>
                         }
-                    </div>
-                }
-            </div>
-        </div>
 
-
-<div class="card shadow-sm mt-4">
-    <div class="card-body p-4">
-
-        <h5 class="mb-3">
-            <i class="bi bi-envelope-check me-2"></i>
-            Institution Notifications
-        </h5>
-
-        @if (Model.Notifications == null || !Model.Notifications.Any())
-        {
-            <div class="alert alert-light border mb-0">
-                <i class="bi bi-info-circle me-2"></i>
-                No institution notifications have been sent yet.
-            </div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Institution</th>
-                            <th>Sent At (UTC)</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var notification in Model.Notifications)
+                        @if (status == "Approved")
                         {
-                            <tr>
-                                <td>
-                                    <strong>
-                                        @notification.Institution?.Name
-                                    </strong>
-                                </td>
+                            <form method="post"
+                                  asp-action="Resolve"
+                                  asp-route-id="@Model.Id">
 
-                                <td class="text-muted small">
-                                    @notification.SentAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss")
-                                </td>
+                                <button type="submit"
+                                        class="adm-button adm-button-primary adm-full-button">
 
-                                <td>
-                                    @if (notification.IsSuccessful)
-                                    {
-                                        <span class="badge bg-success">
-                                            <i class="bi bi-check-circle me-1"></i>
-                                            OK
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">
-                                            <i class="bi bi-x-circle me-1"></i>
-                                            Failed
-                                        </span>
-                                    }
-                                </td>
-                            </tr>
+                                    <i class="bi bi-check2-all"></i>
+                                    Mark as resolved
 
-                            @if (!notification.IsSuccessful &&
-                                 !string.IsNullOrWhiteSpace(notification.Error))
-                            {
-                                <tr>
-                                    <td colspan="3">
-                                        <div class="alert alert-danger small mb-0">
-                                            <strong>Error:</strong>
-                                            @notification.Error
-                                        </div>
-                                    </td>
-                                </tr>
-                            }
+                                </button>
+
+                            </form>
                         }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </div>
-</div>
+                    }
 
-    </div>
+                </article>
 
-    <div class="col-lg-5 mb-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-2">
-                <div id="detailsMap" class="admin-map"></div>
-                <div class="text-muted small px-2 pt-2">
-                    @Model.Latitude.ToString("0.000000", CultureInfo.InvariantCulture), @Model.Longitude.ToString("0.000000", CultureInfo.InvariantCulture)
-                </div>
-            </div>
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Hazard location</h2>
+
+                            <p>
+                                Geographic position of the reported issue.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div id="detailsMap" class="adm-map"></div>
+
+                    <div class="adm-coordinates">
+
+                        <div>
+
+                            <span>Latitude</span>
+
+                            <strong>
+                                @Model.Latitude.ToString("0.000000", CultureInfo.InvariantCulture)
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Longitude</span>
+
+                            <strong>
+                                @Model.Longitude.ToString("0.000000", CultureInfo.InvariantCulture)
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+                <article class="adm-card">
+
+                    <div class="adm-card-heading">
+
+                        <div class="adm-icon adm-icon-success">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Review guidelines</h2>
+
+                            <p>Before approving a report.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="adm-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Verify the description</strong>
+                            <p>Ensure the reported issue is relevant and clearly described.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="adm-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Inspect the location</strong>
+                            <p>Check whether the selected location is appropriate.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="adm-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Protect personal data</strong>
+                            <p>Inspect attached photos for identifiable personal information.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="adm-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Check the categories</strong>
+                            <p>Verify the responsible institutions associated with the report.</p>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </aside>
+
         </div>
+
     </div>
+
 </div>
 
 @section Scripts {
-    <script>
-        const position = [@Model.Latitude.ToString(CultureInfo.InvariantCulture), @Model.Longitude.ToString(CultureInfo.InvariantCulture)];
-        const map = L.map('detailsMap', { scrollWheelZoom: false }).setView(position, 15);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        }).addTo(map);
+    <script>
+
+        const position = [
+            @Model.Latitude.ToString(CultureInfo.InvariantCulture),
+            @Model.Longitude.ToString(CultureInfo.InvariantCulture)
+        ];
+
+        const map = L.map('detailsMap', {
+            scrollWheelZoom: false
+        }).setView(position, 15);
+
+        L.tileLayer(
+            'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }
+        ).addTo(map);
 
         L.marker(position).addTo(map);
+
     </script>
+
 }

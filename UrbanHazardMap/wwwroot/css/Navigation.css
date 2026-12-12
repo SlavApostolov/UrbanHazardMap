@@ -1,0 +1,569 @@
+
+/* =========================================
+   URBANHAZARDMAP - GLOBAL NAVIGATION
+   ========================================= */
+
+.uhm-header {
+    --nav-navy: #102a43;
+    --nav-teal: #0f766e;
+    --nav-accent: #14b8a6;
+    --nav-mint: #5eead4;
+    --nav-text: #dce7ef;
+    --nav-white: #ffffff;
+
+    position: relative;
+    z-index: 1030;
+}
+
+/* Navigation container */
+
+.uhm-navbar {
+    background: linear-gradient(
+        110deg,
+        #102a43 0%,
+        #123e4d 60%,
+        #115e59 100%
+    );
+
+    padding: 14px 0;
+    border-bottom: 3px solid #14b8a6;
+    box-shadow: 0 4px 20px rgba(15, 42, 67, 0.12);
+}
+
+.uhm-nav-container {
+    max-width: 1800px;
+    padding-left: 32px;
+    padding-right: 32px;
+}
+
+/* =========================================
+   BRAND
+   ========================================= */
+
+.uhm-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-right: 28px;
+    padding: 0;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.uhm-brand-icon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(20, 184, 166, 0.16);
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    border-radius: 12px;
+    color: #5eead4;
+    font-size: 23px;
+    transition: all 0.2s ease;
+}
+
+.uhm-brand:hover .uhm-brand-icon {
+    background: #14b8a6;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.uhm-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.uhm-brand-name {
+    color: #ffffff;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    line-height: 1.2;
+}
+
+.uhm-brand-name span {
+    color: #5eead4;
+}
+
+.uhm-brand-tagline {
+    color: #99c9ca;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+/* =========================================
+   NAVIGATION LINKS
+   ========================================= */
+
+.uhm-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 1;
+}
+
+.uhm-navbar .uhm-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #dce7ef !important;
+    padding: 11px 12px !important;
+
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    border-radius: 8px;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.uhm-nav-link i {
+    font-size: 16px;
+}
+
+.uhm-navbar .uhm-nav-link:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #5eead4 !important;
+}
+
+.uhm-navbar .uhm-nav-link.uhm-nav-active {
+    background: rgba(20, 184, 166, 0.14);
+    color: #5eead4 !important;
+    font-weight: 600;
+}
+
+.uhm-nav-active::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 25%;
+    right: 25%;
+    height: 2px;
+    background: #5eead4;
+    border-radius: 5px;
+}
+
+/* =========================================
+   NAVIGATION ACTIONS
+   ========================================= */
+
+.uhm-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.uhm-report-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 11px 17px;
+
+    background: #14b8a6;
+    color: #ffffff !important;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none !important;
+    white-space: nowrap;
+
+    box-shadow: 0 4px 14px rgba(20, 184, 166, 0.18);
+
+    transition: all 0.2s ease;
+}
+
+.uhm-report-button i {
+    font-size: 17px;
+}
+
+.uhm-report-button:hover {
+    background: #0d9488;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(20, 184, 166, 0.25);
+}
+
+.uhm-nav-separator {
+    width: 1px;
+    height: 30px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* =========================================
+   ACCOUNT MENU
+   ========================================= */
+
+.uhm-account {
+    position: relative;
+}
+
+.uhm-account-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 5px 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #ffffff;
+
+    transition: all 0.2s ease;
+}
+
+.uhm-account-toggle:hover,
+.uhm-account-toggle.show {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.uhm-account-toggle::after {
+    display: none;
+}
+
+.uhm-account-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 37px;
+    height: 37px;
+
+    background: rgba(20, 184, 166, 0.16);
+    border: 1px solid rgba(94, 234, 212, 0.25);
+    border-radius: 50%;
+
+    color: #5eead4;
+    font-size: 17px;
+}
+
+.uhm-account-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.uhm-account-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.uhm-account-role {
+    color: #a7d1d1;
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.uhm-account-chevron {
+    color: #a7d1d1;
+    font-size: 11px;
+    margin-left: 2px;
+}
+
+/* =========================================
+   ACCOUNT DROPDOWN
+   ========================================= */
+
+.uhm-account-menu {
+    min-width: 260px;
+    padding: 8px;
+    margin-top: 15px !important;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+
+    box-shadow: 0 15px 40px rgba(15, 42, 67, 0.15);
+}
+
+.uhm-account-menu-header {
+    padding: 12px;
+    background: #f0fdfa;
+    border-radius: 9px;
+    margin-bottom: 7px;
+}
+
+.uhm-account-menu-label {
+    display: block;
+    color: #0f766e;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.uhm-account-email {
+    display: block;
+    color: #102a43;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.uhm-account-menu .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 11px 12px;
+    border-radius: 7px;
+
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+
+    transition: all 0.2s ease;
+}
+
+.uhm-account-menu .dropdown-item i {
+    font-size: 16px;
+    color: #0f766e;
+}
+
+.uhm-account-menu .dropdown-item:hover,
+.uhm-account-menu .dropdown-item:focus {
+    background: #e6f7f4;
+    color: #0f766e;
+}
+
+.uhm-account-menu .dropdown-divider {
+    border-color: #e2e8f0;
+    margin: 6px 4px;
+}
+
+.uhm-account-menu .uhm-logout {
+    color: #dc2626;
+}
+
+.uhm-account-menu .uhm-logout i {
+    color: #dc2626;
+}
+
+.uhm-account-menu .uhm-logout:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* =========================================
+   GUEST NAVIGATION
+   ========================================= */
+
+.uhm-auth-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.uhm-login-link {
+    color: #dce7ef !important;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px;
+    text-decoration: none !important;
+}
+
+.uhm-login-link:hover {
+    color: #5eead4 !important;
+}
+
+.uhm-register-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 15px;
+    border: 1px solid rgba(94, 234, 212, 0.5);
+    border-radius: 8px;
+
+    color: #5eead4 !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+
+    transition: all 0.2s ease;
+}
+
+.uhm-register-link:hover {
+    background: rgba(20, 184, 166, 0.15);
+}
+
+/* =========================================
+   PAGE SPACING AND ACCESSIBILITY
+   ========================================= */
+
+.uhm-page-container {
+    padding-top: 28px;
+    padding-bottom: 28px;
+}
+
+.uhm-header a:focus-visible,
+.uhm-header button:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 3px;
+}
+
+.uhm-nav-toggler {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 6px 10px;
+    color: #ffffff !important;
+    font-size: 26px;
+}
+
+.uhm-nav-toggler:focus {
+    box-shadow: none;
+}
+
+/* =========================================
+   RESPONSIVE NAVIGATION
+   ========================================= */
+
+@media (min-width: 1200px) and (max-width: 1450px) {
+    .uhm-nav-container {
+        padding-left: 20px;
+        padding-right: 20px;
+    }
+
+    .uhm-brand {
+        margin-right: 14px;
+    }
+
+    .uhm-navbar .uhm-nav-link {
+        padding: 10px 8px !important;
+        font-size: 12px;
+    }
+
+    .uhm-nav-actions {
+        gap: 10px;
+    }
+
+    .uhm-account-info {
+        display: none;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .uhm-nav-container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    #uhmNavigation {
+        padding-top: 20px;
+    }
+
+    .uhm-nav-links {
+        align-items: stretch;
+        gap: 5px;
+    }
+
+    .uhm-navbar .uhm-nav-link {
+        padding: 13px 15px !important;
+        font-size: 14px;
+    }
+
+    .uhm-nav-active::after {
+        display: none;
+    }
+
+    .uhm-nav-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+
+        margin-top: 18px;
+        margin-left: 0;
+        padding-top: 18px;
+
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .uhm-nav-separator {
+        display: none;
+    }
+
+    .uhm-report-button {
+        padding: 13px;
+    }
+
+    .uhm-account-toggle {
+        width: 100%;
+        padding: 8px;
+    }
+
+    .uhm-account-chevron {
+        margin-left: auto;
+    }
+
+    .uhm-account-menu {
+        width: 100%;
+        margin-top: 8px !important;
+    }
+
+    .uhm-auth-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .uhm-navbar {
+        padding: 12px 0;
+    }
+
+    .uhm-nav-container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    .uhm-brand {
+        gap: 9px;
+        margin-right: 0;
+    }
+
+    .uhm-brand-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+    }
+
+    .uhm-brand-name {
+        font-size: 17px;
+    }
+
+    .uhm-brand-tagline {
+        font-size: 7px;
+        letter-spacing: 1.3px;
+    }
+
+    .uhm-page-container {
+        padding-top: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .uhm-header *,
+    .uhm-header *::before,
+    .uhm-header *::after {
+        transition: none !important;
+    }
+}

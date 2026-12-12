@@ -1,90 +1,444 @@
-﻿@using UrbanHazardMap.ViewModels
+﻿
+@using UrbanHazardMap.ViewModels
 @model CreateIssueReportViewModel
-
-@section Styles {
-    <link rel="stylesheet" href="~/css/report-form.css" asp-append-version="true" />
-}
 
 @{
     ViewData["Title"] = "Report a Hazard";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-                <h2 class="mb-1">Report a Hazard</h2>
-                <p class="text-muted mb-4">Describe the problem and choose the categories it belongs to.</p>
+    <link rel="stylesheet"
+          href="~/css/HazardReports.css"
+          asp-append-version="true" />
+}
 
-                <form method="post" enctype="multipart/form-data">
-                    <div class="mb-3">
-                        <label for="Title" class="form-label">Title</label>
-                        <input type="text" class="form-control" asp-for="Title" placeholder="e.g. Large pothole on the main road" />
-                        <span asp-validation-for="Title" class="text-danger"></span>
-                    </div>
-                    <div class="mb-3">
-                        <label for="Description" class="form-label">Description</label>
-                        <textarea class="form-control" asp-for="Description" rows="4"></textarea>
-                        <span asp-validation-for="Description" class="text-danger"></span>
-                    </div>
-                    <div id="reportMap"></div>
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <label for="Latitude" class="form-label">Latitude</label>
-                            <input type="number" step="any" class="form-control" asp-for="Latitude" readonly placeholder="Select on the map" />
-                            <span asp-validation-for="Latitude" class="text-danger"></span>
+<div class="hr-page">
+
+    <section class="hr-hero">
+        <div class="hr-hero-inner">
+
+            <span class="hr-eyebrow">
+                <i class="bi bi-geo-alt"></i>
+                MAKE YOUR CITY SAFER
+            </span>
+
+            <h1>Report a <span>Hazard</span></h1>
+
+            <p>
+                Every report brings us one step closer to a safer
+                urban environment. Tell us what needs attention.
+            </p>
+
+            <i class="bi bi-geo-alt hr-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+    </section>
+
+    <div class="hr-content">
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="hr-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to the map
+        </a>
+
+        <div class="hr-create-layout">
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  class="hr-card hr-form">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"></div>
+
+
+                <section class="hr-form-section">
+
+                    <div class="hr-section-header">
+
+                        <span class="hr-step-number">01</span>
+
+                        <div>
+                            <h2>Describe the hazard</h2>
+                            <p>Tell us what you noticed.</p>
                         </div>
-                        <div class="col-6 mb-3">
-                            <label for="Longitude" class="form-label">Longitude</label>
-                            <input type="number" step="any" class="form-control" asp-for="Longitude" readonly placeholder="Select on the map" />
-                            <span asp-validation-for="Longitude" class="text-danger"></span>
-                        </div>
+
                     </div>
-                    <div class="form-text mb-3">Coordinates are filled in automatically when you pick a spot on the map.</div>
-                    <div class="mb-3">
-                        <label class="form-label d-block">Categories</label>
+
+                    <div class="hr-field">
+
+                        <label asp-for="Title">
+                            Report title
+                            <span class="hr-required">*</span>
+                        </label>
+
+                        <input asp-for="Title"
+                               class="hr-input"
+                               placeholder="e.g. Large pothole on the main road" />
+
+                        <span asp-validation-for="Title"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="hr-field">
+
+                        <label asp-for="Description">
+                            Description
+                            <span class="hr-required">*</span>
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="hr-input"
+                                  rows="5"
+                                  placeholder="Describe the problem, its condition and why it represents a hazard..."></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </section>
+
+
+                <section class="hr-form-section">
+
+                    <div class="hr-section-header">
+
+                        <span class="hr-step-number">02</span>
+
+                        <div>
+                            <h2>Select the location</h2>
+                            <p>Click on the map to mark the exact location.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-map-container">
+                        <div id="reportMap"></div>
+                    </div>
+
+                    <div id="locationMessage"
+                         class="hr-location-message"
+                         aria-live="polite">
+
+                        <i class="bi bi-info-circle"></i>
+                        Click anywhere on the map to select a location.
+
+                    </div>
+
+                    <div class="hr-coordinate-grid">
+
+                        <div class="hr-field">
+
+                            <label asp-for="Latitude">Latitude</label>
+
+                            <input type="number"
+                                   step="any"
+                                   asp-for="Latitude"
+                                   class="hr-input"
+                                   readonly
+                                   placeholder="Select on map" />
+
+                            <span asp-validation-for="Latitude"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                        <div class="hr-field">
+
+                            <label asp-for="Longitude">Longitude</label>
+
+                            <input type="number"
+                                   step="any"
+                                   asp-for="Longitude"
+                                   class="hr-input"
+                                   readonly
+                                   placeholder="Select on map" />
+
+                            <span asp-validation-for="Longitude"
+                                  class="text-danger"></span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="hr-form-section">
+
+                    <div class="hr-section-header">
+
+                        <span class="hr-step-number">03</span>
+
+                        <div>
+                            <h2>Choose categories</h2>
+                            <p>Select all categories that describe the hazard.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-category-grid">
 
                         @foreach (CategoryOptionViewModel category in Model.AvailableCategories)
                         {
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="cat-@category.Id" name="CategoryIds" value="@category.Id" @(Model.CategoryIds.Contains(category.Id) ? "checked" : null) />
-                                <label class="form-check-label" for="cat-@category.Id">@category.Title</label>
-                            </div>
+                            <label class="hr-category-option"
+                                   for="cat-@category.Id">
+
+                                <input type="checkbox"
+                                       id="cat-@category.Id"
+                                       name="CategoryIds"
+                                       value="@category.Id"
+                                       checked="@(Model.CategoryIds.Contains(category.Id) ? "checked" : null)" />
+
+                                <span class="hr-category-dot"
+                                      style="background-color: @category.MarkedHexColor">
+                                </span>
+
+                                <span class="hr-category-name">
+                                    @category.Title
+                                </span>
+
+                            </label>
                         }
-                        <span asp-validation-for="CategoryIds" class="text-danger"></span>
+
                     </div>
-                    <div class="mb-3">
-    <label asp-for="Photo" class="form-label">
-        Photo (optional)
-    </label>
 
-    <input type="file"
-           asp-for="Photo"
-           class="form-control"
-           accept="image/jpeg,image/png" />
+                    <span asp-validation-for="CategoryIds"
+                          class="text-danger"></span>
 
-    <span asp-validation-for="Photo"
-          class="text-danger"></span>
+                </section>
 
-    <div class="form-text">
-        Optional. JPG or PNG, up to 5 MB.
-        Please do not photograph people's faces or
-        vehicle registration plates.
-    </div>
-</div>
-                    <button type="submit" class="btn btn-success w-100">Submit Report</button>
-                </form>
-            </div>
+
+                <section class="hr-form-section">
+
+                    <div class="hr-section-header">
+
+                        <span class="hr-step-number">04</span>
+
+                        <div>
+                            <h2>Attach a photo</h2>
+                            <p>Help us better understand the problem. Optional.</p>
+                        </div>
+
+                    </div>
+
+                    <label class="hr-upload-area"
+                           for="Photo">
+
+                        <i class="bi bi-cloud-arrow-up hr-upload-icon"></i>
+
+                        <strong>Click to upload a photo</strong>
+
+                        <span>JPG or PNG, up to 5 MB</span>
+
+                        <input type="file"
+                               asp-for="Photo"
+                               accept="image/jpeg,image/png"
+                               class="hr-file-input" />
+
+                    </label>
+
+                    <div id="photoPreviewContainer"
+                         class="hr-photo-preview"
+                         hidden>
+
+                        <img id="photoPreview"
+                             alt="Selected photo preview" />
+
+                        <div class="hr-photo-preview-info">
+
+                            <span id="photoFileName"></span>
+
+                            <button type="button"
+                                    id="removePhoto"
+                                    class="hr-remove-photo">
+
+                                <i class="bi bi-trash3"></i>
+                                Remove photo
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <span asp-validation-for="Photo"
+                          class="text-danger"></span>
+
+                    <div id="photoClientError"
+                         class="text-danger"
+                         aria-live="polite"></div>
+
+                    <div class="hr-privacy-notice">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        <p>
+                            Please do not photograph people's faces
+                            or vehicle registration plates.
+                        </p>
+
+                    </div>
+
+                </section>
+
+
+                <div class="hr-form-footer">
+
+                    <p>
+                        <i class="bi bi-info-circle"></i>
+                        Your report will be reviewed before appearing on the public map.
+                    </p>
+
+                    <button type="submit"
+                            class="hr-button hr-button-primary hr-submit-button">
+
+                        Submit report
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <aside class="hr-sidebar">
+
+                <div class="hr-card hr-sidebar-card">
+
+                    <div class="hr-feature-icon">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+
+                    <h3>Tips for a good report</h3>
+
+                    <div class="hr-tip">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Be specific</strong>
+                            <p>Clearly describe the problem and why it is dangerous.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-tip">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Mark the exact location</strong>
+                            <p>Accurate coordinates help locate the hazard.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-tip">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Choose relevant categories</strong>
+                            <p>Help identify the responsible institutions.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="hr-tip">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Include a clear photo</strong>
+                            <p>Visual evidence can help explain the problem.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="hr-sidebar-card hr-privacy-card">
+
+                    <div class="hr-feature-icon">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+
+                    <h3>Your privacy matters</h3>
+
+                    <p>
+                        Avoid including sensitive personal information
+                        in your description or uploaded photo.
+                    </p>
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy"
+                       class="hr-text-link">
+
+                        Read our privacy policy
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+                <div class="hr-card hr-sidebar-card">
+
+                    <h3>What happens next?</h3>
+
+                    <div class="hr-mini-step">
+                        <span>1</span>
+                        Report submitted
+                    </div>
+
+                    <div class="hr-mini-step">
+                        <span>2</span>
+                        Administrator review
+                    </div>
+
+                    <div class="hr-mini-step">
+                        <span>3</span>
+                        Published on the map if approved
+                    </div>
+
+                    <a asp-controller="Home"
+                       asp-action="About"
+                       class="hr-text-link">
+
+                        Learn how it works
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+            </aside>
+
         </div>
+
     </div>
+
 </div>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
     <script>
+
         const latitudeInput = document.getElementById('Latitude');
         const longitudeInput = document.getElementById('Longitude');
+        const locationMessage = document.getElementById('locationMessage');
+
         let marker = null;
 
         const map = L.map('reportMap').setView([42.6977, 23.3219], 12);
@@ -93,21 +447,131 @@
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
-        if (latitudeInput.value !== '' && longitudeInput.value !== '') {
-            const position = [parseFloat(latitudeInput.value), parseFloat(longitudeInput.value)];
+        function showSelectedLocation() {
+
+            locationMessage.classList.add('hr-location-selected');
+
+            locationMessage.textContent = 'Location selected successfully.';
+
+        }
+
+        const savedLatitude = parseFloat(latitudeInput.value);
+        const savedLongitude = parseFloat(longitudeInput.value);
+
+        if (
+            latitudeInput.value !== '' &&
+            longitudeInput.value !== '' &&
+            Number.isFinite(savedLatitude) &&
+            Number.isFinite(savedLongitude) &&
+            Math.abs(savedLatitude) <= 90 &&
+            Math.abs(savedLongitude) <= 180 &&
+            !(savedLatitude === 0 && savedLongitude === 0)
+        ) {
+
+            const position = [savedLatitude, savedLongitude];
+
             marker = L.marker(position).addTo(map);
+
             map.setView(position, 15);
+
+            showSelectedLocation();
+
         }
 
         map.on('click', function (e) {
+
             if (!marker) {
+
                 marker = L.marker(e.latlng).addTo(map);
+
             } else {
+
                 marker.setLatLng(e.latlng);
+
             }
 
             latitudeInput.value = e.latlng.lat.toFixed(6);
             longitudeInput.value = e.latlng.lng.toFixed(6);
+
+            latitudeInput.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+
+            longitudeInput.dispatchEvent(
+                new Event('change', { bubbles: true })
+            );
+
+            showSelectedLocation();
+
         });
+
+
+        const photoInput = document.getElementById('Photo');
+        const previewContainer = document.getElementById('photoPreviewContainer');
+        const previewImage = document.getElementById('photoPreview');
+        const fileName = document.getElementById('photoFileName');
+        const removePhoto = document.getElementById('removePhoto');
+        const photoError = document.getElementById('photoClientError');
+
+        let previewUrl = null;
+
+        function clearPreview() {
+
+            if (previewUrl) {
+
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+
+            }
+
+            previewImage.removeAttribute('src');
+            previewContainer.hidden = true;
+            fileName.textContent = '';
+
+        }
+
+        photoInput.addEventListener('change', function () {
+
+            clearPreview();
+
+            photoError.textContent = '';
+
+            const file = photoInput.files[0];
+
+            if (!file) return;
+
+            if (!['image/jpeg', 'image/png'].includes(file.type)) {
+
+                photoError.textContent = 'Please select a JPG or PNG image.';
+                photoInput.value = '';
+                return;
+
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+
+                photoError.textContent = 'The photo must not exceed 5 MB.';
+                photoInput.value = '';
+                return;
+
+            }
+
+            previewUrl = URL.createObjectURL(file);
+
+            previewImage.src = previewUrl;
+            fileName.textContent = file.name;
+            previewContainer.hidden = false;
+
+        });
+
+        removePhoto.addEventListener('click', function () {
+
+            photoInput.value = '';
+            photoError.textContent = '';
+
+            clearPreview();
+
+        });
+
     </script>
 }

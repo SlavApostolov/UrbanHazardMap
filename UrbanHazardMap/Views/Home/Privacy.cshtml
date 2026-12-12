@@ -1,85 +1,749 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Privacy Notice";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <h1 class="mb-3">@ViewData["Title"]</h1>
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/privacy.css"
+          asp-append-version="true" />
+}
 
-        <p class="text-muted">
-            This notice explains what personal data UrbanHazardMap keeps, why, and what you can do about it.
-        </p>
+<div class="privacy-page">
 
-        <h2 class="h4 mt-4">Who we are</h2>
-        <p>
-            UrbanHazardMap is a student project. It lets citizens report hazards and problems in the city
-            and organise volunteer events to solve them.
-        </p>
+    <!-- HERO SECTION -->
 
-        <h2 class="h4 mt-4">What data we keep</h2>
-        <ul>
-            <li>Your <strong>email address</strong>, which is also your username.</li>
-            <li>Your <strong>password</strong>, stored only in hashed form. Nobody, including the team, can read it.</li>
-            <li>The <strong>reports</strong> you submit: title, description, location on the map, and an optional photo.</li>
-            <li>Your <strong>confirmations</strong> of other people's reports and your <strong>sign-ups</strong> for volunteer events.</li>
-        </ul>
+    <section class="privacy-hero">
 
-        <h2 class="h4 mt-4">Why we keep it</h2>
-        <p>
-            Only to run the service: to let you sign in, to review and publish reports, to send approved reports
-            to the responsible institution, and to organise volunteer events.
-        </p>
+        <div class="privacy-hero-inner">
 
-        <h2 class="h4 mt-4">Who can see it</h2>
-        <ul>
-            <li>
-                <strong>Everyone</strong> can see approved reports on the public map.
-                Your name and email address are <strong>never</strong> shown with a report.
-            </li>
-            <li>
-                When a report is approved, an <strong>email with the report</strong> (description, location and photo)
-                is sent to the institution responsible for the problem. This email never contains your name,
-                your email address or your account details.
-            </li>
-            <li>
-                The moderators (administrators) of the site can see the email address of the author while they review a report.
-            </li>
-            <li>
-                The <strong>map tiles</strong> come from OpenStreetMap. When a map is shown, your browser contacts
-                OpenStreetMap, which therefore sees your IP address. See the
-                <a href="https://wiki.osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">OpenStreetMap privacy policy</a>.
-            </li>
-        </ul>
+            <span class="privacy-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                YOUR PRIVACY MATTERS
+            </span>
 
-        <h2 class="h4 mt-4">Photos</h2>
-        <p>
-            Please do not photograph people's faces or vehicle registration plates. A photo that shows them can be
-            removed on request (see "Contact" below). Photos are stored under a random file name.
-        </p>
+            <h1>Privacy <span>Notice</span></h1>
 
-        <h2 class="h4 mt-4">Cookies</h2>
-        <p>
-            The site uses only the cookies that are strictly necessary to keep you signed in and to protect forms
-            from forgery. It does not use advertising or tracking cookies.
-        </p>
+            <p>
+                Understand what personal data UrbanHazardMap keeps,
+                why we keep it and how you can manage your information.
+            </p>
 
-        <h2 class="h4 mt-4">How long we keep your data</h2>
-        <p>
-            We keep your account data until you delete your account. After you delete it, your email address and
-            sign-in data are removed, together with your confirmations and event sign-ups. Reports you submitted stay
-            on the map <strong>without any link to you</strong>.
-        </p>
+            <div class="privacy-hero-values">
 
-        <h2 class="h4 mt-4">Your rights</h2>
-        <p>
-            You can delete your account and download a copy of your personal data from your account settings.
-            You can also ask us to correct your data or to remove a photo.
-        </p>
+                <span>
+                    <i class="bi bi-eye"></i>
+                    Transparency
+                </span>
 
-        <h2 class="h4 mt-4">Contact</h2>
-        @* TODO before the demo: replace the placeholder below with the team's real contact address. *@
-        <p>
-            For any question about your data, write to the project team at <strong>[team contact address]</strong>.
-        </p>
+                <span>
+                    <i class="bi bi-lock"></i>
+                    Privacy
+                </span>
+
+                <span>
+                    <i class="bi bi-shield-check"></i>
+                    Data protection
+                </span>
+
+            </div>
+
+            <i class="bi bi-shield-lock privacy-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+
+    </section>
+
+    <div class="privacy-content">
+
+
+        <aside class="privacy-sidebar">
+
+            <div class="privacy-navigation">
+
+                <div class="privacy-navigation-heading">
+
+                    <i class="bi bi-list-ul"></i>
+
+                    <h2>On this page</h2>
+
+                </div>
+
+                <nav aria-label="Privacy notice sections">
+
+                    <a href="#who-we-are">
+                        <i class="bi bi-people"></i>
+                        Who we are
+                    </a>
+
+                    <a href="#personal-data">
+                        <i class="bi bi-database"></i>
+                        What data we keep
+                    </a>
+
+                    <a href="#data-purpose">
+                        <i class="bi bi-info-circle"></i>
+                        Why we keep it
+                    </a>
+
+                    <a href="#data-access">
+                        <i class="bi bi-eye"></i>
+                        Who can see it
+                    </a>
+
+                    <a href="#photos">
+                        <i class="bi bi-camera"></i>
+                        Photos
+                    </a>
+
+                    <a href="#cookies">
+                        <i class="bi bi-browser-chrome"></i>
+                        Cookies
+                    </a>
+
+                    <a href="#data-retention">
+                        <i class="bi bi-clock-history"></i>
+                        Data retention
+                    </a>
+
+                    <a href="#your-rights">
+                        <i class="bi bi-person-check"></i>
+                        Your rights
+                    </a>
+
+                    <a href="#contact">
+                        <i class="bi bi-envelope"></i>
+                        Contact
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="privacy-sidebar-note">
+
+                <i class="bi bi-shield-check"></i>
+
+                <h3>Your information matters</h3>
+
+                <p>
+                    Learn how your personal information is used
+                    and what choices are available to you.
+                </p>
+
+            </div>
+
+        </aside>
+
+
+        <main class="privacy-main">
+
+
+            <section class="privacy-card" id="who-we-are">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            ABOUT US
+                        </span>
+
+                        <h2>Who we are</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    UrbanHazardMap is a student project. It lets
+                    citizens report hazards and problems in the city
+                    and organise volunteer events to solve them.
+                </p>
+
+            </section>
+
+
+            <section class="privacy-card" id="personal-data">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-database"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            DATA COLLECTION
+                        </span>
+
+                        <h2>What data we keep</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    The following information is stored when you
+                    use UrbanHazardMap.
+                </p>
+
+                <div class="privacy-data-grid">
+
+                    <article class="privacy-data-item">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <h3>Account information</h3>
+
+                        <p>
+                            Your email address, which is also
+                            your username.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-data-item">
+
+                        <i class="bi bi-lock"></i>
+
+                        <h3>Account security</h3>
+
+                        <p>
+                            Your password is stored only in hashed
+                            form, not as readable plain text.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-data-item">
+
+                        <i class="bi bi-file-earmark-text"></i>
+
+                        <h3>Hazard reports</h3>
+
+                        <p>
+                            The title, description, map location
+                            and optional photo of your submitted reports.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-data-item">
+
+                        <i class="bi bi-people"></i>
+
+                        <h3>Community participation</h3>
+
+                        <p>
+                            Your confirmations of other people's
+                            reports and registrations for volunteer events.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="data-purpose">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            DATA USAGE
+                        </span>
+
+                        <h2>Why we keep it</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    We keep this information only to operate
+                    the UrbanHazardMap service.
+                </p>
+
+                <div class="privacy-check-list">
+
+                    <div>
+                        <i class="bi bi-check-circle"></i>
+                        Allow you to sign in to your account.
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle"></i>
+                        Review and publish submitted hazard reports.
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle"></i>
+                        Send approved reports to responsible institutions.
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle"></i>
+                        Organise and manage volunteer events.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="data-access">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-eye"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            DATA VISIBILITY
+                        </span>
+
+                        <h2>Who can see it</h2>
+                    </div>
+
+                </div>
+
+                <div class="privacy-access-list">
+
+                    <article class="privacy-access-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-globe"></i>
+                        </div>
+
+                        <div>
+                            <h3>The public</h3>
+
+                            <p>
+                                Everyone can see approved reports
+                                on the public map. Your name and
+                                email address are never shown
+                                with a report.
+                            </p>
+                        </div>
+
+                    </article>
+
+                    <article class="privacy-access-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+
+                        <div>
+                            <h3>Responsible institutions</h3>
+
+                            <p>
+                                When a report is approved, an email
+                                containing the description, location
+                                and photo is sent to the responsible
+                                institution.
+                            </p>
+
+                            <p>
+                                This email does not include your name,
+                                email address or account details.
+                            </p>
+                        </div>
+
+                    </article>
+
+                    <article class="privacy-access-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-person-gear"></i>
+                        </div>
+
+                        <div>
+                            <h3>Administrators</h3>
+
+                            <p>
+                                Site moderators can see the email
+                                address of the report author while
+                                reviewing a submitted report.
+                            </p>
+                        </div>
+
+                    </article>
+
+                    <article class="privacy-access-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-map"></i>
+                        </div>
+
+                        <div>
+                            <h3>OpenStreetMap</h3>
+
+                            <p>
+                                Map tiles are provided by OpenStreetMap.
+                                When a map is displayed, your browser
+                                contacts OpenStreetMap, which therefore
+                                receives your IP address.
+                            </p>
+
+                            <a class="privacy-text-link"
+                               href="https://wiki.osmfoundation.org/wiki/Privacy_Policy"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                OpenStreetMap privacy policy
+                                <i class="bi bi-box-arrow-up-right"></i>
+
+                            </a>
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="photos">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-camera"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            IMAGE PRIVACY
+                        </span>
+
+                        <h2>Photos</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    Photos attached to hazard reports are stored
+                    under randomly generated file names.
+                    A photo containing identifiable personal
+                    information can be removed on request.
+                </p>
+
+                <div class="privacy-warning">
+
+                    <i class="bi bi-shield-exclamation"></i>
+
+                    <div>
+
+                        <strong>Protect other people's privacy</strong>
+
+                        <p>
+                            Please do not photograph people's faces
+                            or vehicle registration plates when
+                            submitting a hazard report.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="cookies">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-browser-chrome"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            WEBSITE SECURITY
+                        </span>
+
+                        <h2>Cookies</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    UrbanHazardMap uses only cookies that are
+                    strictly necessary to keep you signed in
+                    and protect forms from forgery.
+                </p>
+
+                <div class="privacy-cookie-grid">
+
+                    <div class="privacy-cookie-item">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Essential cookies</strong>
+                            <span>Authentication and security</span>
+                        </div>
+
+                    </div>
+
+                    <div class="privacy-cookie-item">
+
+                        <i class="bi bi-slash-circle"></i>
+
+                        <div>
+                            <strong>No advertising cookies</strong>
+                            <span>No advertising or tracking cookies</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="data-retention">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            DATA LIFECYCLE
+                        </span>
+
+                        <h2>How long we keep your data</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    We keep your account data until you delete
+                    your account.
+                </p>
+
+                <div class="privacy-retention-grid">
+
+                    <article class="privacy-retention-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-trash3"></i>
+                        </div>
+
+                        <h3>Data that is removed</h3>
+
+                        <ul>
+                            <li>Email address</li>
+                            <li>Sign-in data</li>
+                            <li>Report confirmations</li>
+                            <li>Volunteer event registrations</li>
+                        </ul>
+
+                    </article>
+
+                    <article class="privacy-retention-item">
+
+                        <div class="privacy-small-icon">
+                            <i class="bi bi-file-earmark-check"></i>
+                        </div>
+
+                        <h3>Data that remains</h3>
+
+                        <p>
+                            Your submitted reports remain in the
+                            system without a link to your user account.
+                        </p>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="your-rights">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            YOUR INFORMATION
+                        </span>
+
+                        <h2>Your rights</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    You can manage your personal data through
+                    your account settings. You can also contact
+                    the project team to request corrections
+                    or the removal of a photo.
+                </p>
+
+                <div class="privacy-rights-grid">
+
+                    <article class="privacy-right-item">
+
+                        <i class="bi bi-download"></i>
+
+                        <h3>Download your data</h3>
+
+                        <p>
+                            Request a copy of the personal data
+                            associated with your account.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-right-item">
+
+                        <i class="bi bi-person-x"></i>
+
+                        <h3>Delete your account</h3>
+
+                        <p>
+                            Delete your account and its associated
+                            personal account information.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-right-item">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        <h3>Correct your data</h3>
+
+                        <p>
+                            Contact the project team to request
+                            corrections to your information.
+                        </p>
+
+                    </article>
+
+                    <article class="privacy-right-item">
+
+                        <i class="bi bi-image"></i>
+
+                        <h3>Request photo removal</h3>
+
+                        <p>
+                            Ask the project team to remove a photo
+                            containing personal information.
+                        </p>
+
+                    </article>
+
+                </div>
+
+                <div class="privacy-account-panel">
+
+                    <div>
+
+                        <h3>Manage your personal data</h3>
+
+                        <p>
+                            Access your personal data settings
+                            to download your information or
+                            delete your account.
+                        </p>
+
+                    </div>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a asp-area="Identity"
+                           asp-page="/Account/Manage/PersonalData"
+                           class="privacy-button">
+
+                            <i class="bi bi-gear"></i>
+                            Personal data settings
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity"
+                           asp-page="/Account/Login"
+                           asp-route-returnUrl="@Context.Request.Path"
+                           class="privacy-button">
+
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Sign in to manage data
+
+                        </a>
+                    }
+
+                </div>
+
+            </section>
+
+
+            <section class="privacy-card" id="contact">
+
+                <div class="privacy-section-heading">
+
+                    <div class="privacy-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+
+                    <div>
+                        <span class="privacy-section-label">
+                            GET IN TOUCH
+                        </span>
+
+                        <h2>Contact</h2>
+                    </div>
+
+                </div>
+
+                <p>
+                    If you have any questions about your personal
+                    data or would like to exercise your rights,
+                    please contact the UrbanHazardMap project team.
+                </p>
+
+
+                <div class="privacy-contact">
+
+                    <div class="privacy-small-icon">
+                        <i class="bi bi-envelope-at"></i>
+                    </div>
+
+                    <div>
+                        <span>Project team email</span>
+
+                        <strong>UrbanHazardMap@gmail.com</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
     </div>
+
 </div>

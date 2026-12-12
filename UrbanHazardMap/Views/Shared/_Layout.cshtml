@@ -1,60 +1,199 @@
-﻿<!DOCTYPE html>
+﻿
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString();
+    var isFullWidth = ViewData["FullWidth"] as bool? == true;
+
+    string ActiveLink(string controller, string action)
+    {
+        return string.IsNullOrEmpty(currentArea)
+            && currentController == controller
+            && currentAction == action
+            ? "uhm-nav-active"
+            : "";
+    }
+}
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - UrbanHazardMap</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
     <link rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-      crossorigin="" />
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+          crossorigin="" />
+
     @await RenderSectionAsync("Styles", required: false)
-    <link rel="stylesheet" href="~/UrbanHazardMap.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/UrbanHazardMap.styles.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/css/Navigation.css"
+          asp-append-version="true" />
 </head>
+
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow @(ViewData["FullWidth"] as bool? == true ? "" : "mb-3")">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">UrbanHazardMap</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+
+    <header class="uhm-header">
+
+        <nav class="navbar navbar-expand-xl navbar-dark uhm-navbar"
+             aria-label="Main navigation">
+
+            <div class="container-fluid uhm-nav-container">
+
+                <a class="navbar-brand uhm-brand"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <div class="uhm-brand-icon">
+                        <i class="bi bi-map"></i>
+                    </div>
+
+                    <div class="uhm-brand-text">
+                        <span class="uhm-brand-name">
+                            Urban<span>Hazard</span>Map
+                        </span>
+
+                        <span class="uhm-brand-tagline">
+                            BUILDING SAFER CITIES
+                        </span>
+                    </div>
+
+                </a>
+
+                <button class="navbar-toggler uhm-nav-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#uhmNavigation"
+                        aria-controls="uhmNavigation"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <i class="bi bi-list"></i>
+
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+
+                <div class="collapse navbar-collapse"
+                     id="uhmNavigation">
+
+                    <ul class="navbar-nav uhm-nav-links">
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link uhm-nav-link @ActiveLink("Home", "Index")"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="Index">
+
+                                <i class="bi bi-house-door"></i>
+                                <span>Home</span>
+
+                            </a>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="About">How it works</a>
+                            <a class="nav-link uhm-nav-link @ActiveLink("Home", "About")"
+                               asp-area=""
+                               asp-controller="Home"
+                               asp-action="About">
+
+                                <i class="bi bi-info-circle"></i>
+                                <span>How it works</span>
+
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="IssueReport" asp-action="Create">Report a Hazard</a>
-                        </li>
+
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="IssueReport" asp-action="Mine">My Reports</a>
+                                <a class="nav-link uhm-nav-link @ActiveLink("IssueReport", "Mine")"
+                                   asp-area=""
+                                   asp-controller="IssueReport"
+                                   asp-action="Mine">
+
+                                    <i class="bi bi-clipboard-data"></i>
+                                    <span>My Reports</span>
+
+                                </a>
                             </li>
                         }
+
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="VolunteerEvent" asp-action="Index">Volunteer Events</a>
+                            <a class="nav-link uhm-nav-link @ActiveLink("VolunteerEvent", "Index")"
+                               asp-area=""
+                               asp-controller="VolunteerEvent"
+                               asp-action="Index">
+
+                                <i class="bi bi-people"></i>
+                                <span>Volunteer Events</span>
+
+                            </a>
                         </li>
+
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="AdminReport" asp-action="Index">Admin</a>
+                                <a class="nav-link uhm-nav-link @ActiveLink("AdminReport", "Index")"
+                                   asp-area=""
+                                   asp-controller="AdminReport"
+                                   asp-action="Index">
+
+                                    <i class="bi bi-shield-check"></i>
+                                    <span>Admin</span>
+
+                                </a>
                             </li>
                         }
+
                     </ul>
-                    <partial name="_LoginPartial" />
+
+
+                    <div class="uhm-nav-actions">
+
+                        <a class="uhm-report-button"
+                           asp-area=""
+                           asp-controller="IssueReport"
+                           asp-action="Create">
+
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Report a Hazard</span>
+
+                        </a>
+
+                        <div class="uhm-nav-separator"></div>
+
+                        <partial name="_LoginPartial" />
+
+                    </div>
+
                 </div>
+
             </div>
+
         </nav>
+
     </header>
-    @if (ViewData["FullWidth"] as bool? == true)
+
+    @if (isFullWidth)
     {
         <main role="main">
             @RenderBody()
@@ -62,26 +201,40 @@
     }
     else
     {
-        <div class="container">
+        <div class="container uhm-page-container">
 
             <main role="main" class="pb-3">
                 @RenderBody()
             </main>
+
         </div>
     }
 
     <footer class="border-top footer text-muted">
+
         <div class="container">
+
             <p class="mb-1">
-                &copy; 2026 - UrbanHazardMap - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                &copy; 2026 - UrbanHazardMap -
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Privacy">
+                    Privacy
+                </a>
             </p>
+
             <p class="mb-1">
-                This project was created by students of the Technical University as part of the course
-                "Software Technology" in the academic year 2026/2027.
+                This project was created by students of the
+                Technical University as part of the course
+                "Software Technology" in the academic year
+                2026/2027.
             </p>
+
             <p class="mb-1">
-                The team behind the project consists of students from ISN (Informatics and Software Technology):
+                The team behind the project consists of students
+                from ISN (Informatics and Software Technology):
             </p>
+
             <ul class="list-inline mb-0">
                 <li class="list-inline-item">Slav Apostolov</li>
                 <li class="list-inline-item">Martin Markov</li>
@@ -89,14 +242,23 @@
                 <li class="list-inline-item">Petar Tanev</li>
                 <li class="list-inline-item">Rostislav Balabanov</li>
             </ul>
+
         </div>
+
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""></script>
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

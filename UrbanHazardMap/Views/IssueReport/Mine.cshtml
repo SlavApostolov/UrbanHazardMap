@@ -1,136 +1,578 @@
-﻿@using UrbanHazardMap.ViewModels
+﻿
+@using UrbanHazardMap.ViewModels
 @model List<MyReportViewModel>
 
 @{
     ViewData["Title"] = "My Reports";
+    ViewData["FullWidth"] = true;
+
+    var totalReports = Model.Count;
+    var pendingReports = Model.Count(r => r.Status.ToString() == "Pending");
+    var approvedReports = Model.Count(r => r.Status.ToString() == "Approved");
+    var resolvedReports = Model.Count(r => r.Status.ToString() == "Resolved");
 }
 
 @section Styles {
     <link rel="stylesheet"
-          href="~/css/user.css"
-          asp-append-version="true" />
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
+    <link rel="stylesheet"
+          href="~/css/MyReports.css"
+          asp-append-version="true" />
 }
 
-<div class="dashboard">
+<div class="mr-page">
 
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">My Reports</h2>
-            <p class="text-muted mb-0">
-                Review your sent reports and see their status.
-            </p>
+    <!-- HERO -->
+
+    <section class="mr-hero">
+
+        <div class="mr-hero-inner">
+
+            <div class="mr-hero-content">
+
+                <span class="mr-eyebrow">
+                    <i class="bi bi-clipboard-data"></i>
+                    YOUR PERSONAL DASHBOARD
+                </span>
+
+                <h1>My <span>Reports</span></h1>
+
+                <p>
+                    Track your contributions, review submitted hazards
+                    and follow their progress towards resolution.
+                </p>
+
+                <a asp-action="Create"
+                   class="mr-primary-button">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Create new report
+
+                </a>
+
+            </div>
+
+            <div class="mr-hero-decoration"
+                 aria-hidden="true">
+
+                <i class="bi bi-clipboard-check"></i>
+
+            </div>
+
         </div>
-    </div>
 
-    
-    <!-- Reports table -->
-    @if(Model.Count>0)
-    {
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
+    </section>
+
+    <div class="mr-content">
+
+        <!-- STATISTICS -->
+
+        <section class="mr-statistics">
+
+            <article class="mr-stat-card">
+
+                <div class="mr-stat-icon mr-icon-teal">
+                    <i class="bi bi-clipboard-data"></i>
+                </div>
+
+                <div>
+                    <span class="mr-stat-label">Total reports</span>
+                    <strong class="mr-stat-value">@totalReports</strong>
+                    <span class="mr-stat-description">
+                        All submitted reports
+                    </span>
+                </div>
+
+            </article>
+
+            <article class="mr-stat-card">
+
+                <div class="mr-stat-icon mr-icon-orange">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <span class="mr-stat-label">Pending</span>
+                    <strong class="mr-stat-value">@pendingReports</strong>
+                    <span class="mr-stat-description">
+                        Awaiting review
+                    </span>
+                </div>
+
+            </article>
+
+            <article class="mr-stat-card">
+
+                <div class="mr-stat-icon mr-icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div>
+                    <span class="mr-stat-label">Approved</span>
+                    <strong class="mr-stat-value">@approvedReports</strong>
+                    <span class="mr-stat-description">
+                        Published hazards
+                    </span>
+                </div>
+
+            </article>
+
+            <article class="mr-stat-card">
+
+                <div class="mr-stat-icon mr-icon-blue">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div>
+                    <span class="mr-stat-label">Resolved</span>
+                    <strong class="mr-stat-value">@resolvedReports</strong>
+                    <span class="mr-stat-description">
+                        Successfully resolved
+                    </span>
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- SECTION HEADING -->
+
+        <div class="mr-section-heading">
+
+            <span class="mr-section-label">
+                YOUR CONTRIBUTIONS
+            </span>
+
+            <h2>Report history</h2>
+
+            <p>
+                View and manage all the hazards you have reported.
+            </p>
+
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <section class="mr-table-card">
+
+                <!-- TABLE TOOLBAR -->
+
+                <div class="mr-table-toolbar">
+
+                    <div class="mr-table-title">
+
+                        <div class="mr-table-icon">
+                            <i class="bi bi-list-ul"></i>
+                        </div>
+
+                        <div>
+                            <h3>Submitted reports</h3>
+                            <span>@totalReports reports in total</span>
+                        </div>
+
+                    </div>
+
+                    <div class="mr-table-controls">
+
+                        <div class="mr-search">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="search"
+                                   id="reportSearch"
+                                   placeholder="Search reports..."
+                                   aria-label="Search reports" />
+
+                        </div>
+
+                        <select id="reportStatusFilter"
+                                class="mr-status-select"
+                                aria-label="Filter by status">
+
+                            <option value="">All statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Resolved">Resolved</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <!-- REPORTS TABLE -->
+
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle">
+
+                    <table class="mr-table">
+
                         <thead>
                             <tr>
                                 <th>Report</th>
                                 <th>Created (UTC)</th>
                                 <th>Reviewed (UTC)</th>
                                 <th>Status</th>
-                                <th>Rejection Reason</th>
                                 <th>Categories</th>
-                                <th class="text-end">Action</th>
+                                <th>Rejection reason</th>
+                                <th class="mr-action-column">Action</th>
                             </tr>
                         </thead>
 
-                        <tbody>
-                          @foreach (var report in Model)
-                            {
-                                <tr>
-                                    <td>
-                                        <strong>@report.Title</strong>
-                                        <div class="text-muted small">
-                                            #@report.Id
-                                        </div>
-                                    </td>
-                                <td class="text-nowrap">
-                                    @report.CreatedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm")
-                                </td>
-                                <td class="text-nowrap">
-                                    @(@report.ReviewedAt != null ? @report.ReviewedAt?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm"): "Not reviewed yet.")
-                            </td>
-                                <td>
-                                    @switch(@report.Status.ToString())
-                                    {
-                                    case "Pending":
-                                    {
-                                    <span class="badge bg-warning text-dark">
-                                        @report.Status
-                                    </span> break;
-                                    }
-                                    case "Approved":
-                                    {
-                                        <span class="badge bg-success text-white">
-                                            @report.Status
-                                        </span> break;
-                                    }
-                                    case "Rejected":
-                                   {
-                                         <span class="badge bg-danger text-white">
-                                             @report.Status
-                                         </span>
-                                         break;
-                                    }
-                                    case "Resolved":
-                                    {
-                                       <span class="badge bg-secondary text-white">
-                                          @report.Status
-                                       </span>
-                                        break;
-                                      }
-                                    }
-                                </td>
-                                    <td>
-                                    @if (report.Status.ToString() == "Rejected")
-                                    @(report.RejectionReason!=null?"Rejection reason given":"No reason given")
-                                        </td>
-                                    <td>
-                                    @foreach (var category in report.Categories)
-                                    {
-                                        <div class="mb-1">
-                                            <span class="category-dot"
-                                                  style="background-color: @category.MarkedHexColor">
-                                            </span>
-                                            @category.Title
-                                        </div>
-                                    }
-                                </td>
+                        <tbody id="reportsTableBody">
 
-                               <td class="text-end">
-                                    <a asp-action="Details"
-                                       asp-route-id="@report.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        View Details
-                                    </a>
-                                </td>
-                            </tr>
-                        }
-                        </tbody> 
+                            @foreach (var report in Model)
+                            {
+                                var status = report.Status.ToString();
+
+                                var statusClass = status switch
+                                {
+                                    "Pending" => "mr-status-pending",
+                                    "Approved" => "mr-status-approved",
+                                    "Rejected" => "mr-status-rejected",
+                                    "Resolved" => "mr-status-resolved",
+                                    _ => "mr-status-default"
+                                };
+
+                                var statusIcon = status switch
+                                {
+                                    "Pending" => "bi-clock",
+                                    "Approved" => "bi-check-circle",
+                                    "Rejected" => "bi-x-circle",
+                                    "Resolved" => "bi-shield-check",
+                                    _ => "bi-info-circle"
+                                };
+
+                                <tr class="mr-report-row"
+                                    data-status="@status">
+
+                                    <!-- REPORT TITLE -->
+
+                                    <td>
+
+                                        <div class="mr-report-info">
+
+                                            <div class="mr-report-icon">
+                                                <i class="bi bi-geo-alt"></i>
+                                            </div>
+
+                                            <div>
+
+                                                <span class="mr-report-title">
+                                                    @report.Title
+                                                </span>
+
+                                                <span class="mr-report-id">
+                                                    Report #@report.Id
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- CREATED DATE -->
+
+                                    <td>
+
+                                        <span class="mr-date">
+
+                                            @report.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy")
+
+                                        </span>
+
+                                        <span class="mr-time">
+
+                                            @report.CreatedAt.ToUniversalTime().ToString("HH:mm") UTC
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- REVIEWED DATE -->
+
+                                    <td>
+
+                                        @if (report.ReviewedAt.HasValue)
+                                        {
+                                            <span class="mr-date">
+
+                                                @report.ReviewedAt.Value.ToUniversalTime().ToString("dd MMM yyyy")
+
+                                            </span>
+
+                                            <span class="mr-time">
+
+                                                @report.ReviewedAt.Value.ToUniversalTime().ToString("HH:mm") UTC
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="mr-not-reviewed">
+                                                Not reviewed yet
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                    <!-- STATUS -->
+
+                                    <td>
+
+                                        <span class="mr-status @statusClass">
+
+                                            <i class="bi @statusIcon"></i>
+
+                                            @status
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- CATEGORIES -->
+
+                                    <td>
+
+                                        <div class="mr-categories">
+
+                                            @foreach (var category in report.Categories)
+                                            {
+                                                <span class="mr-category">
+
+                                                    <span class="mr-category-dot"
+                                                          style="background-color: @category.MarkedHexColor">
+                                                    </span>
+
+                                                    @category.Title
+
+                                                </span>
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- REJECTION REASON -->
+
+                                    <td>
+
+                                        @if (status == "Rejected")
+                                        {
+                                            if (!string.IsNullOrWhiteSpace(report.RejectionReason))
+                                            {
+                                                <span class="mr-rejection-reason">
+
+                                                    <i class="bi bi-info-circle"></i>
+                                                    Reason provided
+
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="mr-muted">
+                                                    No reason provided
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="mr-muted">—</span>
+                                        }
+
+                                    </td>
+
+                                    <!-- ACTION -->
+
+                                    <td class="mr-action-column">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="mr-details-button">
+
+                                            View details
+                                            <i class="bi bi-arrow-right"></i>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
                     </table>
+
                 </div>
-        </div>
-        </div>
-    }
-    else
-    {
-        <hr/>
-        <div class="CreateNew">
-        <h2 class="fw-bold mb-1">Seems like there are no reports here, cause you haven't created any!</h2>
-            <a asp-action="Create"
-               class="btn btn-sm btn-outline-primary">
-                Create a new report
-            </a>
-            </div>
-    }
+
+                <!-- NO SEARCH RESULTS -->
+
+                <div id="noSearchResults"
+                     class="mr-no-results"
+                     hidden>
+
+                    <i class="bi bi-search"></i>
+
+                    <h3>No matching reports</h3>
+
+                    <p>
+                        Try a different search or select another status.
+                    </p>
+
+                    <button type="button"
+                            id="clearReportFilters"
+                            class="mr-details-button">
+
+                        Clear filters
+
+                    </button>
+
+                </div>
+
+                <!-- TABLE FOOTER -->
+
+                <div class="mr-table-footer">
+
+                    <span id="visibleReportCount"
+                          aria-live="polite">
+
+                        Showing @totalReports of @totalReports reports
+
+                    </span>
+
+                    <span class="mr-footer-note">
+
+                        <i class="bi bi-info-circle"></i>
+                        All dates are displayed in UTC.
+
+                    </span>
+
+                </div>
+
+            </section>
+        }
+        else
+        {
+            <!-- EMPTY STATE -->
+
+            <section class="mr-empty-state">
+
+                <div class="mr-empty-icon">
+                    <i class="bi bi-clipboard-plus"></i>
+                </div>
+
+                <span class="mr-section-label">
+                    YOUR JOURNEY STARTS HERE
+                </span>
+
+                <h2>No reports yet</h2>
+
+                <p>
+                    You haven't submitted any hazard reports yet.
+                    Your first report could make a real difference
+                    in your community.
+                </p>
+
+                <a asp-action="Create"
+                   class="mr-primary-button">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Create your first report
+
+                </a>
+
+                <a asp-controller="Home"
+                   asp-action="About"
+                   class="mr-learn-link">
+
+                    Learn how it works
+                    <i class="bi bi-arrow-up-right"></i>
+
+                </a>
+
+            </section>
+        }
+
+    </div>
+
 </div>
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const search = document.getElementById('reportSearch');
+            const statusFilter = document.getElementById('reportStatusFilter');
+            const counter = document.getElementById('visibleReportCount');
+            const noResults = document.getElementById('noSearchResults');
+            const clearButton = document.getElementById('clearReportFilters');
+
+            if (!search || !statusFilter) {
+                return;
+            }
+
+            const rows = Array.from(
+                document.querySelectorAll('.mr-report-row')
+            );
+
+            function filterReports() {
+
+                const searchValue = search.value
+                    .trim()
+                    .toLowerCase();
+
+                const selectedStatus = statusFilter.value;
+
+                let visibleCount = 0;
+
+                rows.forEach(function (row) {
+
+                    const matchesSearch = row.textContent
+                        .toLowerCase()
+                        .includes(searchValue);
+
+                    const matchesStatus =
+                        selectedStatus === '' ||
+                        row.dataset.status === selectedStatus;
+
+                    const isVisible =
+                        matchesSearch && matchesStatus;
+
+                    row.hidden = !isVisible;
+
+                    if (isVisible) {
+                        visibleCount++;
+                    }
+
+                });
+
+                counter.textContent =
+                    `Showing ${visibleCount} of ${rows.length} reports`;
+
+                noResults.hidden = visibleCount !== 0;
+
+            }
+
+            search.addEventListener('input', filterReports);
+
+            statusFilter.addEventListener('change', filterReports);
+
+            clearButton.addEventListener('click', function () {
+
+                search.value = '';
+                statusFilter.value = '';
+
+                filterReports();
+
+            });
+
+        });
+
+    </script>
+
+}

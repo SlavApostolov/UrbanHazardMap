@@ -1,67 +1,621 @@
-﻿@using UrbanHazardMap.ViewModels
+﻿
+@using UrbanHazardMap.ViewModels
+@using System.Globalization
 @model VolunteerEventDetailsViewModel
 
 @{
     ViewData["Title"] = "Volunteer event";
+    ViewData["FullWidth"] = true;
+
+    var eventDate = Model.EventDate.ToUniversalTime();
+
+    var capacityPercentage =
+        Model.MaxParticipants.HasValue &&
+        Model.MaxParticipants.Value > 0
+            ? Math.Min(100,
+                Model.ParticipantCount * 100.0 /
+                Model.MaxParticipants.Value)
+            : 0;
+
+    var remainingSpots = Model.MaxParticipants.HasValue
+        ? Math.Max(0, Model.MaxParticipants.Value - Model.ParticipantCount)
+        : 0;
+
+    var statusText = Model.IsPast
+        ? "Event ended"
+        : Model.IsFull
+            ? "Event full"
+            : "Open for registration";
+
+    var statusClass = Model.IsPast
+        ? "ve-badge-past"
+        : Model.IsFull
+            ? "ve-badge-full"
+            : "ve-badge-open";
 }
 
-<a asp-action="Index" class="text-decoration-none">&larr; Back to all events</a>
+@section Styles {
 
-@if (TempData["Message"] is string message)
-{
-    <div class="alert alert-@(TempData["MessageType"] ?? "info") mt-3" role="alert">@message</div>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/VolunteerEvents.css"
+          asp-append-version="true" />
+
 }
 
-<div class="row mt-3">
-    <div class="col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h2 class="mb-1">@Model.Title</h2>
-                <p class="text-muted">@Model.EventDate.ToString("yyyy-MM-dd HH:mm") UTC</p>
+<div class="ve-page">
 
-                <p class="report-description">@Model.Description</p>
+    <!-- HERO -->
 
-                <p class="mb-3">
-                    Related report:
-                    <a asp-controller="IssueReport" asp-action="Details" asp-route-id="@Model.ReportId">@Model.ReportTitle</a>
-                </p>
+    <section class="ve-hero">
 
-                <p class="fw-bold">
-                    @if (Model.MaxParticipants.HasValue)
+        <div class="ve-hero-inner">
+
+            <span class="ve-eyebrow">
+
+                <i class="bi bi-people"></i>
+                VOLUNTEER INITIATIVE · #@Model.Id
+
+            </span>
+
+            <h1 class="ve-detail-title">@Model.Title</h1>
+
+            <div class="ve-hero-meta">
+
+                <span>
+                    <i class="bi bi-calendar3"></i>
+                    @eventDate.ToString("dddd, dd MMMM yyyy", CultureInfo.InvariantCulture)
+                </span>
+
+                <span>
+                    <i class="bi bi-clock"></i>
+                    @eventDate.ToString("HH:mm") UTC
+                </span>
+
+                <span class="ve-badge @statusClass">
+
+                    <span class="ve-badge-dot"></span>
+
+                    @statusText
+
+                </span>
+
+            </div>
+
+            <i class="bi bi-heart ve-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+
+    </section>
+
+    <div class="ve-content">
+
+        <a asp-action="Index" class="ve-back-link">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to all events
+
+        </a>
+
+        <!-- NOTIFICATIONS -->
+
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-@(TempData["MessageType"] ?? "info") ve-alert"
+                 role="alert">
+
+                <i class="bi bi-info-circle"></i>
+
+                <span>@message</span>
+
+            </div>
+        }
+
+        <div class="ve-details-layout">
+
+            <!-- MAIN INFORMATION -->
+
+            <div class="ve-details-main">
+
+                <!-- DESCRIPTION -->
+
+                <article class="ve-card">
+
+                    <div class="ve-card-heading">
+
+                        <div class="ve-feature-icon">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>About this initiative</h2>
+
+                            <p>
+                                Learn more about the volunteer event.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <p class="ve-description">
+                        @Model.Description
+                    </p>
+
+                </article>
+
+                <!-- EVENT INFORMATION -->
+
+                <article class="ve-card">
+
+                    <div class="ve-card-heading">
+
+                        <div class="ve-feature-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Event information</h2>
+
+                            <p>Everything you need to know.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ve-information-grid">
+
+                        <div class="ve-information-item">
+
+                            <i class="bi bi-calendar3"></i>
+
+                            <div>
+
+                                <span>Date</span>
+
+                                <strong>
+                                    @eventDate.ToString("dd MMMM yyyy", CultureInfo.InvariantCulture)
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ve-information-item">
+
+                            <i class="bi bi-clock"></i>
+
+                            <div>
+
+                                <span>Starting time</span>
+
+                                <strong>
+                                    @eventDate.ToString("HH:mm") UTC
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ve-information-item">
+
+                            <i class="bi bi-people"></i>
+
+                            <div>
+
+                                <span>Participants</span>
+
+                                <strong>
+                                    @Model.ParticipantCount registered
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="ve-information-item">
+
+                            <i class="bi bi-person-check"></i>
+
+                            <div>
+
+                                <span>Maximum capacity</span>
+
+                                <strong>
+                                    @(Model.MaxParticipants.HasValue
+                                        ? Model.MaxParticipants.Value.ToString()
+                                        : "Unlimited")
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <!-- RELATED HAZARD -->
+
+                <article class="ve-card">
+
+                    <div class="ve-card-heading">
+
+                        <div class="ve-feature-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Related hazard</h2>
+
+                            <p>
+                                The reported issue behind this initiative.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ve-hazard-panel">
+
+                        <span class="ve-section-label">
+                            HAZARD REPORT #@Model.ReportId
+                        </span>
+
+                        <h3>@Model.ReportTitle</h3>
+
+                        <p>
+                            Explore the original report to learn
+                            more about the problem and its location.
+                        </p>
+
+                        <a asp-controller="IssueReport"
+                           asp-action="Details"
+                           asp-route-id="@Model.ReportId"
+                           class="ve-button ve-button-outline">
+
+                            View hazard details
+                            <i class="bi bi-arrow-up-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </article>
+
+                <!-- COMMUNITY MESSAGE -->
+
+                <div class="ve-impact-card">
+
+                    <div class="ve-feature-icon">
+                        <i class="bi bi-heart"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>Make a difference</h3>
+
+                        <p>
+                            Your participation helps turn reported
+                            problems into real community action.
+                            Every contribution matters.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- REGISTRATION SIDEBAR -->
+
+            <aside class="ve-details-sidebar">
+
+                <article class="ve-card ve-registration-card">
+
+                    <div class="ve-card-heading">
+
+                        <div class="ve-feature-icon">
+                            <i class="bi bi-person-plus"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Event registration</h2>
+
+                            <p>Become part of this initiative.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ve-registration-capacity">
+
+                        <span class="ve-registration-label">
+                            REGISTERED PARTICIPANTS
+                        </span>
+
+                        <div class="ve-registration-count">
+
+                            <strong>@Model.ParticipantCount</strong>
+
+                            @if (Model.MaxParticipants.HasValue)
+                            {
+                                <span>/ @Model.MaxParticipants participants</span>
+                            }
+                            else
+                            {
+                                <span>participants joined</span>
+                            }
+
+                        </div>
+
+                        @if (Model.MaxParticipants.HasValue)
+                        {
+                            <div class="ve-progress-track"
+                                 role="progressbar"
+                                 aria-label="Event capacity"
+                                 aria-valuenow="@capacityPercentage.ToString("0", CultureInfo.InvariantCulture)"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+
+                                <div class="ve-progress-fill @(Model.IsFull ? "ve-progress-full" : "")"
+                                     style="width: @(capacityPercentage.ToString("0.##", CultureInfo.InvariantCulture))%">
+                                </div>
+
+                            </div>
+
+                            <p class="ve-capacity-note">
+
+                                @remainingSpots
+                                @(remainingSpots == 1 ? "spot" : "spots")
+                                remaining
+
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="ve-capacity-note">
+
+                                <i class="bi bi-infinity"></i>
+                                Unlimited participation
+
+                            </p>
+                        }
+
+                    </div>
+
+                    <!-- REGISTRATION STATES -->
+
+                    @if (Model.IsPast)
                     {
-                        <span>@Model.ParticipantCount of @Model.MaxParticipants spots taken</span>
+                        <div class="ve-state ve-state-neutral">
+
+                            <i class="bi bi-calendar-check"></i>
+
+                            <div>
+
+                                <strong>This event has ended</strong>
+
+                                <p>
+                                    Registration is no longer available.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <a asp-action="Index"
+                           class="ve-button ve-button-outline ve-full-button">
+
+                            Explore other events
+
+                        </a>
+                    }
+                    else if (!Model.IsAuthenticated)
+                    {
+                        <div class="ve-state ve-state-neutral">
+
+                            <i class="bi bi-person-circle"></i>
+
+                            <div>
+
+                                <strong>Join our community</strong>
+
+                                <p>
+                                    Log in to your account to register
+                                    for this volunteer event.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <a asp-area="Identity"
+                           asp-page="/Account/Login"
+                           asp-route-returnUrl="@Context.Request.Path"
+                           class="ve-button ve-button-primary ve-full-button">
+
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Log in to join
+
+                        </a>
+                    }
+                    else if (Model.HasJoined)
+                    {
+                        <div class="ve-state ve-state-success">
+
+                            <i class="bi bi-check-circle-fill"></i>
+
+                            <div>
+
+                                <strong>You're registered!</strong>
+
+                                <p>
+                                    You have successfully joined
+                                    this volunteer initiative.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <form method="post"
+                              asp-action="Leave"
+                              asp-route-id="@Model.Id">
+
+                            <button type="submit"
+                                    class="ve-button ve-button-danger ve-full-button">
+
+                                <i class="bi bi-box-arrow-right"></i>
+                                Leave event
+
+                            </button>
+
+                        </form>
+                    }
+                    else if (Model.IsFull)
+                    {
+                        <div class="ve-state ve-state-warning">
+
+                            <i class="bi bi-exclamation-circle"></i>
+
+                            <div>
+
+                                <strong>This event is full</strong>
+
+                                <p>
+                                    All available spots have been taken.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <button type="button"
+                                class="ve-button ve-button-disabled ve-full-button"
+                                disabled>
+
+                            <i class="bi bi-lock"></i>
+                            Event is full
+
+                        </button>
                     }
                     else
                     {
-                        <span>@Model.ParticipantCount joined, unlimited spots</span>
-                    }
-                </p>
+                        <div class="ve-state ve-state-success">
 
-                @if (Model.IsPast)
-                {
-                    <div class="alert alert-secondary mb-0">This event has already passed.</div>
-                }
-                else if (!Model.IsAuthenticated)
-                {
-                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Log in to join this event</a>
-                }
-                else if (Model.HasJoined)
-                {
-                    <form method="post" asp-action="Leave" asp-route-id="@Model.Id" class="mb-0">
-                        <button type="submit" class="btn btn-outline-secondary">Leave</button>
-                    </form>
-                }
-                else if (Model.IsFull)
-                {
-                    <button type="button" class="btn btn-secondary" disabled>Event is full</button>
-                }
-                else
-                {
-                    <form method="post" asp-action="Join" asp-route-id="@Model.Id" class="mb-0">
-                        <button type="submit" class="btn btn-primary">Join</button>
-                    </form>
-                }
-            </div>
+                            <i class="bi bi-person-check"></i>
+
+                            <div>
+
+                                <strong>Registration is open</strong>
+
+                                <p>
+                                    Join this initiative and help
+                                    improve your community.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <form method="post"
+                              asp-action="Join"
+                              asp-route-id="@Model.Id">
+
+                            <button type="submit"
+                                    class="ve-button ve-button-primary ve-full-button">
+
+                                <i class="bi bi-person-plus"></i>
+                                Join this event
+
+                            </button>
+
+                        </form>
+                    }
+
+                    <p class="ve-registration-footer">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Please register only if you intend to participate.
+
+                    </p>
+
+                </article>
+
+                <!-- VOLUNTEER GUIDELINES -->
+
+                <article class="ve-card">
+
+                    <div class="ve-card-heading">
+
+                        <div class="ve-feature-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                        <div>
+
+                            <h2>Before you participate</h2>
+
+                            <p>A few helpful reminders.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="ve-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Arrive on time</strong>
+                            <p>Check the event date and starting time.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="ve-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Stay safe</strong>
+                            <p>
+                                Follow safety instructions and avoid
+                                putting yourself or others at risk.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="ve-guideline">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        <div>
+                            <strong>Respect the community</strong>
+                            <p>
+                                Work together and be considerate
+                                of other participants.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </aside>
+
         </div>
+
     </div>
+
 </div>
