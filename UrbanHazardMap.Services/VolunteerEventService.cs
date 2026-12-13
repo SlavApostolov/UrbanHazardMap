@@ -26,6 +26,39 @@ namespace UrbanHazardMap.Services
                .ToListAsync();
         }
 
+        public async Task<List<VolunteerEvent>> GetUpcomingByReportAsync(int reportId)
+        {
+            var now = DateTime.UtcNow;
+
+            return await _context.VolunteerEvents
+                .Where(volunteerEvent => volunteerEvent.IssueReportId == reportId
+                    && volunteerEvent.EventDate >= now)
+                .OrderBy(volunteerEvent => volunteerEvent.EventDate)
+                .Include(volunteerEvent => volunteerEvent.Participants)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
+        public async Task<Dictionary<int, int>> GetUpcomingCountsAsync(IEnumerable<int> reportIds)
+        {
+            var ids = reportIds.Distinct().ToList();
+
+            if (ids.Count == 0)
+            {
+                return new Dictionary<int, int>();
+            }
+
+            var now = DateTime.UtcNow;
+
+            // One query: WHERE "IssueReportId" = ANY(@ids) ... GROUP BY "IssueReportId"
+            return await _context.VolunteerEvents
+                .Where(volunteerEvent => ids.Contains(volunteerEvent.IssueReportId)
+                    && volunteerEvent.EventDate >= now)
+                .GroupBy(volunteerEvent => volunteerEvent.IssueReportId)
+                .Select(group => new { ReportId = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(item => item.ReportId, item => item.Count);
+        }
+
         public async Task<VolunteerEvent?> GetByIdAsync(int id)
         {
             return await _context.VolunteerEvents
