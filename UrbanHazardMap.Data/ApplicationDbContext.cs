@@ -52,6 +52,14 @@ namespace UrbanHazardMap.Data
                 .HasForeignKey(i => i.ReportedById)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // Same rule as the report owner: if the organiser's account is deleted,
+            // the event stays and CreatedById becomes null.
+            modelBuilder.Entity<VolunteerEvent>()
+                .HasOne(e => e.CreatedBy)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedById)
+                .OnDelete(DeleteBehavior.SetNull);
+
             modelBuilder.Entity<ReportConfirmation>()
                 .HasIndex(c => new { c.IssueReportId, c.UserId })
                 .IsUnique();

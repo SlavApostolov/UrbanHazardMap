@@ -104,6 +104,18 @@
 
     <div class="ve-content">
 
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-@(TempData["MessageType"] ?? "info") ve-alert"
+                 role="alert">
+
+                <i class="bi bi-info-circle"></i>
+
+                <span>@message</span>
+
+            </div>
+        }
+
         <div class="ve-section-heading">
 
             <div>

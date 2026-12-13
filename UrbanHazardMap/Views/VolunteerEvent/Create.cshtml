@@ -1,0 +1,182 @@
+@using UrbanHazardMap.ViewModels
+@model CreateVolunteerEventViewModel
+
+@{
+    ViewData["Title"] = "Organise a volunteer event";
+    ViewData["FullWidth"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/HazardReports.css"
+          asp-append-version="true" />
+}
+
+<div class="hr-page">
+
+    <section class="hr-hero">
+        <div class="hr-hero-inner">
+
+            <span class="hr-eyebrow">
+                <i class="bi bi-people"></i>
+                COMMUNITY IN ACTION
+            </span>
+
+            <h1>Organise a <span>volunteer event</span></h1>
+
+            <p>
+                For hazard report #@Model.ReportId:
+                <strong>@(Model.ReportTitle ?? "unknown report")</strong>
+            </p>
+
+            <i class="bi bi-people hr-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+    </section>
+
+    <div class="hr-content">
+
+        <a asp-controller="IssueReport"
+           asp-action="Details"
+           asp-route-id="@Model.ReportId"
+           class="hr-back-link">
+            <i class="bi bi-arrow-left"></i>
+            Back to the report
+        </a>
+
+        <form method="post"
+              asp-action="Create"
+              asp-route-reportId="@Model.ReportId"
+              asp-antiforgery="true"
+              class="hr-card hr-form">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <section class="hr-form-section">
+
+                <div class="hr-section-header">
+
+                    <span class="hr-step-number">01</span>
+
+                    <div>
+                        <h2>About the event</h2>
+                        <p>What will volunteers do?</p>
+                    </div>
+
+                </div>
+
+                <div class="hr-field">
+
+                    <label asp-for="Title">
+                        Event title
+                        <span class="hr-required">*</span>
+                    </label>
+
+                    <input asp-for="Title"
+                           class="hr-input"
+                           placeholder="e.g. Clean-up of the park entrance" />
+
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="hr-field">
+
+                    <label asp-for="Description">
+                        Description
+                        <span class="hr-required">*</span>
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="hr-input"
+                              rows="4"
+                              placeholder="What to bring, where to meet, what you will do..."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+
+                </div>
+
+            </section>
+
+            <section class="hr-form-section">
+
+                <div class="hr-section-header">
+
+                    <span class="hr-step-number">02</span>
+
+                    <div>
+                        <h2>When and how many</h2>
+                        <p>Pick a date in the future.</p>
+                    </div>
+
+                </div>
+
+                <div class="hr-field">
+
+                    <label asp-for="EventDate">
+                        Date and time (UTC)
+                        <span class="hr-required">*</span>
+                    </label>
+
+                    <input asp-for="EventDate"
+                           type="datetime-local"
+                           class="hr-input" />
+
+                    <span asp-validation-for="EventDate"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="hr-field">
+
+                    <label asp-for="MaxParticipants">
+                        Maximum participants
+                    </label>
+
+                    <input asp-for="MaxParticipants"
+                           type="number"
+                           min="1"
+                           max="1000"
+                           class="hr-input"
+                           placeholder="Leave empty for unlimited" />
+
+                    <span asp-validation-for="MaxParticipants"
+                          class="text-danger"></span>
+
+                </div>
+
+            </section>
+
+            <div class="hr-form-footer">
+
+                <p>
+                    <i class="bi bi-info-circle"></i>
+                    The time is saved as UTC.
+                </p>
+
+                <button type="submit"
+                        class="hr-button hr-button-primary hr-submit-button">
+
+                    Create event
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
