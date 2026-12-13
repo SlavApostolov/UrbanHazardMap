@@ -113,6 +113,46 @@ namespace UrbanHazardMap.Services
             return JoinResult.Joined;
         }
 
+        public async Task<int> CreateAsync(int reportId, string title, string description,
+            DateTime eventDate, int? maxParticipants, string? createdById)
+        {
+            var report = await _context.IssueReports
+                .AsNoTracking()
+                .FirstOrDefaultAsync(r => r.Id == reportId);
+
+            if (report == null || report.Status != ReportStatus.Approved)
+            {
+                throw new ArgumentException(
+                    "Events can only be organised for approved reports.", nameof(reportId));
+            }
+
+            // The form sends the date as UTC. PostgreSQL stores
+            // "timestamp with time zone", so the Kind has to be Utc.
+            var utcDate = DateTime.SpecifyKind(eventDate, DateTimeKind.Utc);
+
+            if (utcDate <= DateTime.UtcNow)
+            {
+                throw new ArgumentException(
+                    "The event date must be in the future.", nameof(eventDate));
+            }
+
+            var volunteerEvent = new VolunteerEvent
+            {
+                IssueReportId = reportId,
+                Title = title,
+                Description = description,
+                EventDate = utcDate,
+                MaxParticipants = maxParticipants,
+                CreatedById = createdById,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.VolunteerEvents.Add(volunteerEvent);
+            await _context.SaveChangesAsync();
+
+            return volunteerEvent.Id;
+        }
+
         public async Task<bool> LeaveAsync(int eventId, string userId)
         {
             var participant = await _context.EventParticipants
