@@ -1,0 +1,16 @@
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-@(TempData["MessageType"] ?? "info") alert-dismissible fade show adm-alert"
+         role="alert">
+
+        <i class="bi bi-info-circle me-2"></i>
+        @message
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+}
