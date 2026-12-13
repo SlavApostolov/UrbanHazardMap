@@ -54,11 +54,26 @@ namespace UrbanHazardMap.Services
                 })
                 .ToListAsync();
 
+            var organisedEvents = await _context.VolunteerEvents
+                .AsNoTracking()
+                .Where(volunteerEvent => volunteerEvent.CreatedById == userId)
+                .OrderBy(volunteerEvent => volunteerEvent.CreatedAt)
+                .Select(volunteerEvent => new PersonalDataOrganisedEvent
+                {
+                    Title = volunteerEvent.Title,
+                    Description = volunteerEvent.Description,
+                    EventDate = volunteerEvent.EventDate,
+                    MaxParticipants = volunteerEvent.MaxParticipants,
+                    CreatedAt = volunteerEvent.CreatedAt
+                })
+                .ToListAsync();
+
             return new PersonalDataExport
             {
                 Reports = reports,
                 Confirmations = confirmations,
-                EventSignUps = eventSignUps
+                EventSignUps = eventSignUps,
+                OrganisedEvents = organisedEvents
             };
         }
     }
