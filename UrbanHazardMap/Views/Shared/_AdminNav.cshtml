@@ -1,0 +1,29 @@
+@{
+    // Highlights the tab of the admin area that is open now.
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<nav class="adm-card adm-tabs adm-admin-nav" aria-label="Administration">
+
+    <a class="adm-tab @(controller == "AdminReport" ? "active" : "")"
+       asp-controller="AdminReport"
+       asp-action="Index">
+        <i class="bi bi-hourglass-split"></i>
+        Pending reports
+    </a>
+
+    <a class="adm-tab @(controller == "AdminInstitution" ? "active" : "")"
+       asp-controller="AdminInstitution"
+       asp-action="Index">
+        <i class="bi bi-building"></i>
+        Institutions
+    </a>
+
+    <a class="adm-tab @(controller == "AdminCategory" ? "active" : "")"
+       asp-controller="AdminCategory"
+       asp-action="Index">
+        <i class="bi bi-tags"></i>
+        Categories
+    </a>
+
+</nav>

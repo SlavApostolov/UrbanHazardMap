@@ -1453,3 +1453,32 @@
         margin-top: -60px;
     }
 }
+
+
+/* =========================================
+   ADMIN NAVIGATION AND CATALOG FORMS (Task 35)
+   ========================================= */
+
+.adm-admin-nav {
+    margin-bottom: 24px;
+    border-bottom: none;
+}
+
+.adm-form {
+    max-width: 640px;
+    padding: 28px;
+}
+
+.adm-field {
+    margin-bottom: 20px;
+}
+
+.adm-field .form-label {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.adm-field .form-control-color {
+    width: 80px;
+    height: 44px;
+}

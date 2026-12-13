@@ -80,6 +80,8 @@
 
     <div class="adm-content">
 
+        <partial name="_AdminNav" />
+
         <a asp-action="Index"
            asp-route-tab="@(status == "Approved" ? "approved" : "pending")"
            class="adm-back-link">
