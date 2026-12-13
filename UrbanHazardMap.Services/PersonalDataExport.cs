@@ -7,6 +7,8 @@
         public List<PersonalDataConfirmation> Confirmations { get; set; } = new();
 
         public List<PersonalDataEventSignUp> EventSignUps { get; set; } = new();
+
+        public List<PersonalDataOrganisedEvent> OrganisedEvents { get; set; } = new();
     }
 
     public class PersonalDataReport
@@ -32,5 +34,14 @@
         public string EventTitle { get; set; } = string.Empty;
         public DateTime EventDate { get; set; }
         public DateTime JoinedAt { get; set; }
+    }
+
+    public class PersonalDataOrganisedEvent
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime EventDate { get; set; }
+        public int? MaxParticipants { get; set; }
+        public DateTime CreatedAt { get; set; }
     }
 }
