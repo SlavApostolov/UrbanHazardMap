@@ -199,6 +199,115 @@
 
                 </article>
 
+                <!-- VOLUNTEER EVENTS -->
+
+                @if (status == "Approved" || status == "Resolved")
+                {
+                    <article class="hr-card hr-detail-card">
+
+                        <div class="hr-card-heading">
+
+                            <div class="hr-feature-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <div>
+                                <h2>Volunteer events</h2>
+                                <p>Community initiatives planned for this hazard.</p>
+                            </div>
+
+                        </div>
+
+                        @if (status == "Resolved")
+                        {
+                            <p class="hr-events-empty">
+                                <i class="bi bi-shield-check"></i>
+                                This hazard has been resolved, so no new events can be organised.
+                            </p>
+                        }
+                        else
+                        {
+                            if (Model.UpcomingEvents.Count == 0)
+                            {
+                                <p class="hr-events-empty">
+                                    <i class="bi bi-calendar-x"></i>
+                                    Nobody has organised an event yet.
+                                </p>
+                            }
+                            else
+                            {
+                                <ul class="hr-event-list">
+
+                                    @foreach (var volunteerEvent in Model.UpcomingEvents)
+                                    {
+                                        var eventDate = volunteerEvent.EventDate.ToUniversalTime();
+                                        var spotsText = volunteerEvent.MaxParticipants.HasValue
+                                            ? $"{volunteerEvent.ParticipantCount} / {volunteerEvent.MaxParticipants.Value} spots"
+                                            : $"{volunteerEvent.ParticipantCount} joined · no limit";
+
+                                        <li class="hr-event-item">
+
+                                            <div class="hr-event-info">
+
+                                                <strong>@volunteerEvent.Title</strong>
+
+                                                <span>
+                                                    <i class="bi bi-calendar3"></i>
+                                                    @eventDate.ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture) UTC
+                                                </span>
+
+                                                <span>
+                                                    <i class="bi bi-person-check"></i>
+                                                    @spotsText
+                                                </span>
+
+                                            </div>
+
+                                            <a asp-controller="VolunteerEvent"
+                                               asp-action="Details"
+                                               asp-route-id="@volunteerEvent.Id"
+                                               class="hr-text-link">
+
+                                                View event
+                                                <i class="bi bi-arrow-right"></i>
+
+                                            </a>
+
+                                        </li>
+                                    }
+
+                                </ul>
+                            }
+
+                            if (Model.IsAuthenticated)
+                            {
+                                <a asp-controller="VolunteerEvent"
+                                   asp-action="Create"
+                                   asp-route-reportId="@Model.Id"
+                                   class="hr-button hr-button-primary">
+
+                                    <i class="bi bi-plus-circle"></i>
+                                    Organise a volunteer event
+
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-area="Identity"
+                                   asp-page="/Account/Login"
+                                   asp-route-returnUrl="@Url.Action("Create", "VolunteerEvent", new { reportId = Model.Id })"
+                                   class="hr-button hr-button-outline">
+
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    Log in to organise an event
+
+                                </a>
+                            }
+                        }
+
+                    </article>
+                }
+
                 <!-- PHOTO EVIDENCE -->
 
                 @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))

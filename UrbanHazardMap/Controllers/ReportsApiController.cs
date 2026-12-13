@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
+using UrbanHazardMap.Data.Models;
 using UrbanHazardMap.Models;
 using UrbanHazardMap.Services;
+using UrbanHazardMap.Services.Interfaces;
 
 namespace UrbanHazardMap.Controllers
 {
@@ -9,16 +11,27 @@ namespace UrbanHazardMap.Controllers
     public class ReportsApiController : ControllerBase
     {
         private readonly IIssueReportService _issueReportService;
+        private readonly IVolunteerEventService _volunteerEventService;
 
-        public ReportsApiController(IIssueReportService issueReportService)
+        public ReportsApiController(
+            IIssueReportService issueReportService,
+            IVolunteerEventService volunteerEventService)
         {
             _issueReportService = issueReportService;
+            _volunteerEventService = volunteerEventService;
         }
 
         [HttpGet]
         public async Task<ActionResult<List<ApprovedReportDto>>> Get()
         {
             var reports = await _issueReportService.GetPublicAsync();
+
+            // One grouped query for all reports instead of one query per report.
+            // Only approved reports show events on their page, so only they are counted.
+            var eventCounts = await _volunteerEventService.GetUpcomingCountsAsync(
+                reports
+                    .Where(report => report.Status == ReportStatus.Approved)
+                    .Select(report => report.Id));
 
             var result = reports.Select(report => new ApprovedReportDto
             {
@@ -31,6 +44,7 @@ namespace UrbanHazardMap.Controllers
                 PhotoPath = report.PhotoPath,
                 CreatedAt = report.CreatedAt,
                 ConfirmationCount = report.Confirmations.Count,
+                UpcomingEventCount = eventCounts.GetValueOrDefault(report.Id),
                 Categories = report.Categories
                     .Select(category => new ApprovedReportCategoryDto
                     {

@@ -881,6 +881,13 @@
     margin: 10px 0;
 }
 
+.dashboard-report-popup .popup-events {
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
 .popup-report-image {
     display: block;
     width: 100%;

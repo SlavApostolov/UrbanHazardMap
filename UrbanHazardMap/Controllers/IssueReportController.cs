@@ -4,6 +4,7 @@ using System.Security.Claims;
 using UrbanHazardMap.Data;
 using UrbanHazardMap.Data.Models;
 using UrbanHazardMap.Services;
+using UrbanHazardMap.Services.Interfaces;
 using UrbanHazardMap.ViewModels;
 
 namespace UrbanHazardMap.Controllers
@@ -12,13 +13,16 @@ namespace UrbanHazardMap.Controllers
     {
         private readonly IIssueReportService _issueReportService;
         private readonly IPhotoStorageService _photoStorageService;
+        private readonly IVolunteerEventService _volunteerEventService;
 
 public IssueReportController(
     IIssueReportService issueReportService,
-    IPhotoStorageService photoStorageService)
+    IPhotoStorageService photoStorageService,
+    IVolunteerEventService volunteerEventService)
 {
     _issueReportService = issueReportService;
     _photoStorageService = photoStorageService;
+    _volunteerEventService = volunteerEventService;
 }
 
         [HttpGet]
@@ -163,6 +167,12 @@ public async Task<IActionResult> Create(
             var hasConfirmed = isAuthenticated &&
                 await _issueReportService.HasUserConfirmedAsync(id, userId!);
 
+            // Events can only be organised for approved reports (Task 32),
+            // so only those reports show their upcoming events.
+            var upcomingEvents = report.Status == ReportStatus.Approved
+                ? await _volunteerEventService.GetUpcomingByReportAsync(id)
+                : new List<VolunteerEvent>();
+
             var model = new IssueReportDetailsViewModel
             {
                 Id = report.Id,
@@ -179,7 +189,15 @@ public async Task<IActionResult> Create(
                 IsAuthenticated = isAuthenticated,
                 HasConfirmed = hasConfirmed,
                 CanConfirm = isAuthenticated && !isOwner && report.Status == ReportStatus.Approved,
-                Categories = report.Categories.Select(MapCategory).ToList()
+                Categories = report.Categories.Select(MapCategory).ToList(),
+                UpcomingEvents = upcomingEvents.Select(volunteerEvent => new ReportVolunteerEventViewModel
+                {
+                    Id = volunteerEvent.Id,
+                    Title = volunteerEvent.Title,
+                    EventDate = volunteerEvent.EventDate,
+                    MaxParticipants = volunteerEvent.MaxParticipants,
+                    ParticipantCount = volunteerEvent.Participants.Count
+                }).ToList()
             };
             return View(model);
         }

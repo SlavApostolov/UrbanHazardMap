@@ -19,6 +19,8 @@ namespace UrbanHazardMap.Models
 
         public int ConfirmationCount { get; set; }
 
+        public int UpcomingEventCount { get; set; }
+
         public List<ApprovedReportCategoryDto> Categories { get; set; } = new();
     }
 
