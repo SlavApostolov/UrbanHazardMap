@@ -56,7 +56,9 @@ public static async Task SeedDemoReports(ApplicationDbContext context)
         return;
     }
 
-    Category Find(string title) => categories.First(category => category.Title == title);
+    // An admin may have renamed a category (Task 35), so a title can be missing.
+    // A demo report whose category is not found is skipped instead of throwing.
+    Category? Find(string title) => categories.FirstOrDefault(category => category.Title == title);
 
     var road = Find("Road Infrastructure");
     var buildings = Find("Buildings and Structures");
@@ -118,7 +120,16 @@ public static async Task SeedDemoReports(ApplicationDbContext context)
         }
     };
 
-    context.IssueReports.AddRange(reports);
+    var completeReports = reports
+        .Where(report => report.Categories.All(category => category != null))
+        .ToList();
+
+    if (completeReports.Count == 0)
+    {
+        return;
+    }
+
+    context.IssueReports.AddRange(completeReports);
     await context.SaveChangesAsync();
 }
 
