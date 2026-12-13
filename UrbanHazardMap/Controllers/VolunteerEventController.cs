@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UrbanHazardMap.Data.Models;
 using UrbanHazardMap.Services;
 using UrbanHazardMap.Services.Interfaces;
 using UrbanHazardMap.ViewModels;
@@ -10,9 +11,14 @@ namespace UrbanHazardMap.Controllers
     public class VolunteerEventController : Controller
     {
         private readonly IVolunteerEventService _volunteerEventService;
-        public VolunteerEventController(IVolunteerEventService volunteerEvent)
+        private readonly IIssueReportService _issueReportService;
+
+        public VolunteerEventController(
+            IVolunteerEventService volunteerEvent,
+            IIssueReportService issueReportService)
         {
             _volunteerEventService = volunteerEvent;
+            _issueReportService = issueReportService;
         }
         public async Task<IActionResult> Index()
         {
@@ -58,6 +64,84 @@ namespace UrbanHazardMap.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> Create(int reportId)
+        {
+            var report = await _issueReportService.GetByIdAsync(reportId);
+
+            // Pending, rejected, resolved or unknown reports cannot get an event.
+            if (report == null || report.Status != ReportStatus.Approved)
+            {
+                return NotFound();
+            }
+
+            var model = new CreateVolunteerEventViewModel
+            {
+                ReportId = report.Id,
+                ReportTitle = report.Title
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(int reportId, CreateVolunteerEventViewModel model)
+        {
+            // The report id always comes from the route, not from a form field.
+            model.ReportId = reportId;
+
+            if (!ModelState.IsValid)
+            {
+                await LoadReportTitleAsync(model);
+                return View(model);
+            }
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            try
+            {
+                await _volunteerEventService.CreateAsync(
+                    reportId,
+                    model.Title,
+                    model.Description,
+                    model.EventDate!.Value,
+                    model.MaxParticipants,
+                    userId);
+            }
+            catch (ArgumentException ex)
+            {
+                // A wrong date belongs next to the date field; anything else
+                // (report not found / not approved) goes in the summary.
+                var key = ex.ParamName == "eventDate" ? nameof(model.EventDate) : string.Empty;
+                ModelState.AddModelError(key, StripParamName(ex));
+
+                await LoadReportTitleAsync(model);
+                return View(model);
+            }
+
+            TempData["Message"] = "Your volunteer event was created.";
+            TempData["MessageType"] = "success";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        private async Task LoadReportTitleAsync(CreateVolunteerEventViewModel model)
+        {
+            var report = await _issueReportService.GetByIdAsync(model.ReportId);
+            model.ReportTitle = report?.Title;
+        }
+
+        // ArgumentException.Message ends with " (Parameter 'x')"; users should not see that.
+        private static string StripParamName(ArgumentException ex)
+        {
+            var message = ex.Message;
+            var suffixStart = message.IndexOf(" (Parameter '", StringComparison.Ordinal);
+            return suffixStart >= 0 ? message[..suffixStart] : message;
         }
 
         [HttpPost]
