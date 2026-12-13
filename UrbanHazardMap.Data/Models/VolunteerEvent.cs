@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace UrbanHazardMap.Data.Models
 {
@@ -18,6 +19,9 @@ namespace UrbanHazardMap.Data.Models
         public DateTime EventDate { get; set; }
         public int? MaxParticipants { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        public string? CreatedById { get; set; }
+        public IdentityUser? CreatedBy { get; set; }
 
         public int IssueReportId { get; set; }
         [Required]

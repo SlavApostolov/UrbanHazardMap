@@ -452,6 +452,9 @@ namespace UrbanHazardMap.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("text");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -472,6 +475,8 @@ namespace UrbanHazardMap.Data.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("IssueReportId");
 
@@ -624,11 +629,18 @@ namespace UrbanHazardMap.Data.Migrations
 
             modelBuilder.Entity("UrbanHazardMap.Data.Models.VolunteerEvent", b =>
                 {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("UrbanHazardMap.Data.Models.IssueReport", "IssueReport")
                         .WithMany("VolunteerEvents")
                         .HasForeignKey("IssueReportId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("CreatedBy");
 
                     b.Navigation("IssueReport");
                 });
