@@ -8,7 +8,7 @@ namespace UrbanHazardMap.Data.Models
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(50)]
+        [MaxLength(150)]
         public string Name { get; set; }
 
         [Required]
