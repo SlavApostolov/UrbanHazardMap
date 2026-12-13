@@ -370,6 +370,31 @@ function buildReportPopup(report) {
 
     }
 
+    // Planned volunteer events
+
+    if (report.upcomingEventCount > 0) {
+
+        const events = document.createElement('p');
+
+        events.className = 'popup-events';
+
+        const eventIcon = document.createElement('i');
+
+        eventIcon.className = 'bi bi-calendar-event me-1';
+
+        events.appendChild(eventIcon);
+
+        const eventText =
+            report.upcomingEventCount === 1
+                ? '1 event planned'
+                : report.upcomingEventCount + ' events planned';
+
+        events.appendChild(document.createTextNode(eventText));
+
+        popup.appendChild(events);
+
+    }
+
     // Uploaded photo
 
     if (report.photoPath) {
