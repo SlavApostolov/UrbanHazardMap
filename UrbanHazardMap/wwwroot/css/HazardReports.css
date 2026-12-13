@@ -955,6 +955,55 @@ textarea.hr-input {
 }
 
 /* =========================================
+   VOLUNTEER EVENTS (report details)
+   ========================================= */
+
+.hr-event-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 22px;
+}
+
+.hr-event-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 16px 0;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.hr-event-item:first-child {
+    padding-top: 0;
+}
+
+.hr-event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hr-event-info span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.hr-event-info i {
+    margin-right: 4px;
+}
+
+.hr-events-empty {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 22px;
+}
+
+.hr-events-empty i {
+    margin-right: 6px;
+}
+
+/* =========================================
    PHOTO EVIDENCE
    ========================================= */
 
