@@ -1,0 +1,43 @@
+@using UrbanHazardMap.ViewModels
+@model CategoryFormViewModel
+
+@* Shared by Create and Edit. The form tag helper adds the antiforgery token. *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="adm-field">
+    <label asp-for="Title" class="form-label">Title <span class="text-danger">*</span></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="Description" class="form-label">Description</label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="Color" class="form-label">Marker colour <span class="text-danger">*</span></label>
+    <input asp-for="Color" type="color" class="form-control form-control-color" />
+    <span asp-validation-for="Color" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="InstitutionId" class="form-label">Institution <span class="text-danger">*</span></label>
+
+    @if (Model.AvailableInstitutions.Count == 0)
+    {
+        <p class="text-danger mb-1">
+            Every institution already has a category. Add an institution first.
+        </p>
+    }
+
+    <select asp-for="InstitutionId"
+            asp-items="Model.AvailableInstitutions"
+            class="form-select">
+        <option value="">Choose an institution...</option>
+    </select>
+    <span asp-validation-for="InstitutionId" class="text-danger"></span>
+    <small class="text-muted">Each institution can have only one category.</small>
+</div>

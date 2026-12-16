@@ -1,0 +1,286 @@
+
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Sign in";
+    ViewData["FullWidth"] = true;
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/auth.css"
+          asp-append-version="true" />
+}
+
+<div class="auth-page">
+
+    <div class="auth-container">
+
+
+        <section class="auth-showcase">
+
+            <div class="auth-showcase-content">
+
+                <div class="auth-brand-icon">
+                    <i class="bi bi-map"></i>
+                </div>
+
+                <div class="auth-eyebrow">
+                    BUILDING SAFER CITIES
+                </div>
+
+                <h1>
+                    A safer city
+                    <span>starts with you.</span>
+                </h1>
+
+                <p class="auth-showcase-description">
+                    Be part of a community that cares about
+                    its urban environment. Together, we can
+                    make our cities safer and more accessible.
+                </p>
+
+                <div class="auth-features">
+
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div>
+                            <h3>Report urban hazards</h3>
+                            <p>Identify problems in your community.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                        <div>
+                            <h3>Track your reports</h3>
+                            <p>Stay informed about their progress.</p>
+                        </div>
+                    </div>
+
+                    <div class="auth-feature">
+                        <div class="auth-feature-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div>
+                            <h3>Make a difference</h3>
+                            <p>Participate in volunteer initiatives.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="auth-showcase-footer">
+                <i class="bi bi-shield-check"></i>
+                Your community. Your city. Your impact.
+            </div>
+
+        </section>
+
+        <section class="auth-form-panel">
+
+            <div class="auth-form-content">
+
+                <a class="auth-back-link"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Back to home
+
+                </a>
+
+                <div class="auth-form-icon">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+
+                <div class="auth-form-header">
+
+                    <h2>Welcome back</h2>
+
+                    <p>
+                        Sign in to your UrbanHazardMap account.
+                    </p>
+
+                </div>
+
+                <form id="account"
+                      method="post"
+                      asp-route-returnUrl="@Model.ReturnUrl">
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger auth-validation"
+                         role="alert">
+                    </div>
+
+                    <div class="auth-field">
+
+                        <label asp-for="Input.Email">
+                            Email address
+                        </label>
+
+                        <div class="auth-input-wrapper">
+
+                            <i class="bi bi-envelope"></i>
+
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   autocomplete="username"
+                                   placeholder="Enter your email"
+                                   aria-required="true" />
+
+                        </div>
+
+                        <span asp-validation-for="Input.Email"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="auth-field">
+
+                        <label asp-for="Input.Password">
+                            Password
+                        </label>
+
+                        <div class="auth-input-wrapper">
+
+                            <i class="bi bi-lock"></i>
+
+                            <input asp-for="Input.Password"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   placeholder="Enter your password"
+                                   aria-required="true" />
+
+                            <button type="button"
+                                    class="auth-password-toggle"
+                                    data-password-target="Input_Password"
+                                    aria-label="Show password"
+                                    aria-pressed="false">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="Input.Password"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="auth-form-options">
+
+                        <div class="form-check">
+
+                            <input asp-for="Input.RememberMe"
+                                   class="form-check-input" />
+
+                            <label asp-for="Input.RememberMe"
+                                   class="form-check-label">
+                                Remember me
+                            </label>
+
+                        </div>
+
+                        <a asp-page="./ForgotPassword">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+                    <button id="login-submit"
+                            type="submit"
+                            class="auth-submit">
+
+                        Sign in
+                        <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                </form>
+
+                @if (Model.ExternalLogins.Count > 0)
+                {
+                    <div class="auth-divider">
+                        <span>Or continue with</span>
+                    </div>
+
+                    <form asp-page="./ExternalLogin"
+                          asp-route-returnUrl="@Model.ReturnUrl"
+                          method="post">
+
+                        @foreach (var provider in Model.ExternalLogins)
+                        {
+                            <button type="submit"
+                                    class="auth-external-button"
+                                    name="provider"
+                                    value="@provider.Name">
+
+                                @provider.DisplayName
+
+                            </button>
+                        }
+
+                    </form>
+                }
+
+                <div class="auth-switch">
+
+                    Don't have an account?
+
+                    <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+
+                        Create an account
+
+                    </a>
+
+                </div>
+
+                <div class="auth-secondary-links">
+
+                    <a asp-page="./ResendEmailConfirmation">
+                        Resend email confirmation
+                    </a>
+
+                </div>
+
+                <div class="auth-privacy-note">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                    <span>
+                        Learn how we handle your information in our
+                        <a asp-area=""
+                           asp-controller="Home"
+                           asp-action="Privacy">
+                            Privacy notice.
+                        </a>
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script src="~/js/auth.js"
+            asp-append-version="true"></script>
+}

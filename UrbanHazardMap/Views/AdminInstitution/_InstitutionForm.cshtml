@@ -1,0 +1,30 @@
+@using UrbanHazardMap.ViewModels
+@model InstitutionFormViewModel
+
+@* Shared by Create and Edit. The form tag helper adds the antiforgery token. *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="adm-field">
+    <label asp-for="Name" class="form-label">Name <span class="text-danger">*</span></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="Abbreviation" class="form-label">Abbreviation <span class="text-danger">*</span></label>
+    <input asp-for="Abbreviation" class="form-control" />
+    <span asp-validation-for="Abbreviation" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="ContactEmail" class="form-label">Contact email <span class="text-danger">*</span></label>
+    <input asp-for="ContactEmail" type="email" class="form-control" />
+    <span asp-validation-for="ContactEmail" class="text-danger"></span>
+</div>
+
+<div class="adm-field">
+    <label asp-for="Phone" class="form-label">Phone <span class="text-danger">*</span></label>
+    <input asp-for="Phone" type="tel" class="form-control" />
+    <span asp-validation-for="Phone" class="text-danger"></span>
+</div>

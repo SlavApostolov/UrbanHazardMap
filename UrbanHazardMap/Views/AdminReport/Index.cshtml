@@ -1,0 +1,420 @@
+
+@using UrbanHazardMap.ViewModels
+@model AdminReportsDashboardViewModel
+
+@{
+    ViewData["Title"] = "Report Management";
+    ViewData["FullWidth"] = true;
+
+    var isPending = Model.ActiveTab == "pending";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+}
+
+<div class="adm-page">
+
+    <section class="adm-hero">
+        <div class="adm-hero-inner">
+
+            <span class="adm-eyebrow">
+                <i class="bi bi-shield-check"></i>
+                ADMINISTRATION CENTER
+            </span>
+
+            <h1>Report <span>Management</span></h1>
+
+            <p>
+                Review reported hazards, manage moderation
+                and monitor institution notifications.
+            </p>
+
+            <i class="bi bi-shield-check adm-hero-decoration"
+               aria-hidden="true"></i>
+
+        </div>
+    </section>
+
+    <div class="adm-content">
+
+        <partial name="_AdminNav" />
+
+
+        <div class="adm-stats">
+
+            <article class="adm-stat">
+                <div class="adm-stat-top">
+
+                    <div class="adm-icon adm-icon-warning">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+
+                    <span class="adm-stat-label">Pending reports</span>
+
+                </div>
+
+                <strong class="adm-stat-number">
+                    @Model.PendingCount
+                </strong>
+
+                <span class="adm-stat-note adm-text-warning">
+                    <i class="bi bi-clock"></i>
+                    Awaiting review
+                </span>
+            </article>
+
+            <article class="adm-stat">
+                <div class="adm-stat-top">
+
+                    <div class="adm-icon adm-icon-success">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                    <span class="adm-stat-label">Approved reports</span>
+
+                </div>
+
+                <strong class="adm-stat-number">
+                    @Model.ApprovedCount
+                </strong>
+
+                <span class="adm-stat-note adm-text-success">
+                    <i class="bi bi-check2"></i>
+                    Successfully reviewed
+                </span>
+            </article>
+
+            <article class="adm-stat">
+                <div class="adm-stat-top">
+
+                    <div class="adm-icon adm-icon-danger">
+                        <i class="bi bi-x-circle"></i>
+                    </div>
+
+                    <span class="adm-stat-label">Rejected reports</span>
+
+                </div>
+
+                <strong class="adm-stat-number">
+                    @Model.RejectedCount
+                </strong>
+
+                <span class="adm-stat-note adm-text-danger">
+                    <i class="bi bi-slash-circle"></i>
+                    Declined reports
+                </span>
+            </article>
+
+        </div>
+
+
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-@(TempData["MessageType"] ?? "info") alert-dismissible fade show adm-alert"
+                 role="alert">
+
+                <i class="bi bi-info-circle me-2"></i>
+                @message
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+
+            </div>
+        }
+
+
+        <section class="adm-card adm-table-card">
+
+            <nav class="adm-tabs" aria-label="Report status">
+
+                <a class="adm-tab @(isPending ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-tab="pending">
+
+                    <i class="bi bi-hourglass-split"></i>
+                    Pending reports
+
+                    <span>@Model.PendingCount</span>
+
+                </a>
+
+                <a class="adm-tab @(!isPending ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-tab="approved">
+
+                    <i class="bi bi-check-circle"></i>
+                    Approved reports
+
+                    <span>@Model.ApprovedCount</span>
+
+                </a>
+
+            </nav>
+
+            <div class="adm-table-heading">
+
+                <div>
+
+                    <span class="adm-section-label">
+                        REPORT MODERATION
+                    </span>
+
+                    <h2>
+                        @(isPending
+                            ? "Moderation queue"
+                            : "Approved reports")
+                    </h2>
+
+                    <p>
+                        @(isPending
+                            ? "Review and manage incoming hazard reports."
+                            : "Monitor previously approved hazard reports.")
+                    </p>
+
+                </div>
+
+                <span class="adm-record-count" id="reportCount">
+                    @Model.Reports.Count() reports
+                </span>
+
+            </div>
+
+            @if (Model.Reports.Any())
+            {
+                <div class="adm-search-wrapper">
+
+                    <div class="adm-search">
+
+                        <i class="bi bi-search"></i>
+
+                        <input type="search"
+                               id="reportSearch"
+                               placeholder="Search reports, categories or reporters..."
+                               aria-label="Search reports" />
+
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="adm-table">
+
+                        <thead>
+                            <tr>
+                                <th>Report</th>
+                                <th>Categories</th>
+                                <th>Reporter</th>
+                                <th>Created (UTC)</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var report in Model.Reports)
+                            {
+                                <tr data-report-row>
+
+                                    <td>
+                                        <div class="adm-report-cell">
+
+                                            <div class="adm-report-icon">
+                                                <i class="bi bi-file-earmark-text"></i>
+                                            </div>
+
+                                            <div>
+                                                <strong class="adm-report-title">
+                                                    @report.Title
+                                                </strong>
+
+                                                <span class="adm-reference">
+                                                    Report #@report.Id
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+                                    <td>
+
+                                        <div class="adm-categories">
+
+                                            @foreach (var category in report.Categories)
+                                            {
+                                                <span class="adm-category">
+
+                                                    <span class="adm-category-dot"
+                                                          style="background-color: @category.Color">
+                                                    </span>
+
+                                                    @category.Title
+
+                                                </span>
+                                            }
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="adm-reporter">
+
+                                            <i class="bi bi-person-circle"></i>
+
+                                            <span>
+                                                @(string.IsNullOrEmpty(report.ReporterEmail)
+                                                    ? "Unknown"
+                                                    : report.ReporterEmail)
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td class="text-nowrap">
+
+                                        <strong class="adm-date">
+                                            @report.CreatedAt.ToUniversalTime().ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                                        </strong>
+
+                                        <span class="adm-reference">
+                                            @report.CreatedAt.ToUniversalTime().ToString("HH:mm") UTC
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="adm-status @(isPending ? "adm-status-pending" : "adm-status-approved")">
+
+                                            <span class="adm-status-dot"></span>
+
+                                            @(isPending ? "Pending" : "Approved")
+
+                                        </span>
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@report.Id"
+                                           class="adm-button adm-button-outline">
+
+                                            @(isPending ? "Review" : "View details")
+
+                                            <i class="bi bi-arrow-right"></i>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="adm-empty-state"
+                     id="noSearchResults"
+                     hidden>
+
+                    <div class="adm-empty-icon">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h3>No matching reports</h3>
+
+                    <p>Try searching for something else.</p>
+
+                </div>
+            }
+            else
+            {
+                <div class="adm-empty-state">
+
+                    <div class="adm-empty-icon">
+
+                        <i class="bi @(isPending ? "bi-check2-circle" : "bi-inbox")"></i>
+
+                    </div>
+
+                    <h3>
+                        @(isPending
+                            ? "All caught up!"
+                            : "No approved reports yet")
+                    </h3>
+
+                    <p>
+                        @(isPending
+                            ? "There are no reports waiting for review."
+                            : "Approved reports will appear here after moderation.")
+                    </p>
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+
+        const searchInput = document.getElementById('reportSearch');
+        const reportRows = document.querySelectorAll('[data-report-row]');
+        const reportCount = document.getElementById('reportCount');
+        const noSearchResults = document.getElementById('noSearchResults');
+
+        if (searchInput) {
+
+            searchInput.addEventListener('input', function () {
+
+                const query = this.value.trim().toLowerCase();
+
+                let visibleCount = 0;
+
+                reportRows.forEach(function (row) {
+
+                    const matches = row.textContent
+                        .toLowerCase()
+                        .includes(query);
+
+                    row.hidden = !matches;
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+
+                });
+
+                reportCount.textContent =
+                    visibleCount + (visibleCount === 1
+                        ? ' report'
+                        : ' reports');
+
+                noSearchResults.hidden = visibleCount !== 0;
+
+            });
+
+        }
+
+    </script>
+}

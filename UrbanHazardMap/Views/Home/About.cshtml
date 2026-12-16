@@ -1,0 +1,201 @@
+
+@{
+    ViewData["Title"] = "How it Works";
+    ViewData["FullWidth"] = true;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/AboutPage.css" asp-append-version="true" />
+}
+
+<section class="uhm-hero">
+    <div class="uhm-hero-overlay"></div>
+
+    <div class="container uhm-hero-content text-center">
+        <span class="uhm-eyebrow">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+                <path d="M9 3v15M15 6v15"/>
+            </svg>
+            URBANHAZARDMAP
+        </span>
+
+        <h1>How does <span>UrbanHazardMap</span> work?</h1>
+
+        <p>
+            Together, we build safer cities.
+            Report urban hazards, track local issues and
+            take part in community volunteer initiatives.
+        </p>
+
+        <a href="#steps" class="uhm-hero-button">
+            Discover how it works
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+        </a>
+
+        <div class="uhm-hero-decoration">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/>
+                <path d="M9 12l2 2 4-4"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="uhm-intro container text-center">
+    <span class="uhm-section-label">OUR MISSION</span>
+
+    <h2>From reporting issues to making a difference</h2>
+
+    <p>
+        UrbanHazardMap connects citizens, public institutions
+        and volunteers through a shared platform for identifying,
+        tracking and resolving problems in urban environments.
+    </p>
+</section>
+
+<section class="uhm-steps-section" id="steps">
+    <div class="container">
+
+        <div class="uhm-section-heading text-center">
+            <span class="uhm-section-label">THREE SIMPLE STEPS</span>
+
+            <h2>How does the platform work?</h2>
+
+            <p>
+                Everyone can contribute to a safer
+                and more accessible urban environment.
+            </p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="uhm-step-card h-100">
+
+                    <div class="uhm-card-top">
+                        <span class="uhm-step-number">01</span>
+
+                        <div class="uhm-icon uhm-icon-red">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
+                                <circle cx="12" cy="10" r="2.5"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h3>Report a hazard</h3>
+
+                    <p>
+                        Report unsafe buildings, damaged roads,
+                        accessibility issues or polluted areas
+                        directly on the interactive map.
+                        Add the location and supporting photos
+                        to help identify the problem.
+                    </p>
+
+                    <div class="uhm-card-footer">
+                        <span class="uhm-dot red"></span>
+                        Citizen participation
+                    </div>
+
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="uhm-step-card h-100">
+
+                    <div class="uhm-card-top">
+                        <span class="uhm-step-number">02</span>
+
+                        <div class="uhm-icon uhm-icon-orange">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 21h18M5 21V7l7-4 7 4v14"/>
+                                <path d="M9 21v-5h6v5"/>
+                                <path d="M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h3>Institutional response</h3>
+
+                    <p>
+                        Submitted reports are reviewed and
+                        approved reports are forwarded to
+                        the responsible institutions.
+                        Track the progress of each issue
+                        from submission to resolution.
+                    </p>
+
+                    <div class="uhm-card-footer">
+                        <span class="uhm-dot orange"></span>
+                        Report tracking
+                    </div>
+
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <article class="uhm-step-card h-100">
+
+                    <div class="uhm-card-top">
+                        <span class="uhm-step-number">03</span>
+
+                        <div class="uhm-icon uhm-icon-green">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                <circle cx="10" cy="7" r="4"/>
+                                <path d="M20 8v6M17 11h6"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <h3>Volunteer community</h3>
+
+                    <p>
+                        When community involvement is needed,
+                        take part in local volunteer initiatives.
+                        Connect with other citizens and work
+                        together to create a safer and more
+                        welcoming urban environment.
+                    </p>
+
+                    <div class="uhm-card-footer">
+                        <span class="uhm-dot green"></span>
+                        Community initiatives
+                    </div>
+
+                </article>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="uhm-cta container">
+    <div class="uhm-cta-content">
+        <div>
+            <span class="uhm-section-label">
+                STRONGER TOGETHER
+            </span>
+
+            <h2>Change starts with you.</h2>
+
+            <p>
+                Noticed a problem in your city?
+                Don't ignore it.
+                Every report is a step towards
+                a safer urban environment.
+            </p>
+        </div>
+
+        <div class="uhm-cta-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/>
+                <path d="M9 12l2 2 4-4"/>
+            </svg>
+        </div>
+    </div>
+</section>

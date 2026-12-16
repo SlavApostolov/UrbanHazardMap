@@ -1,8 +1,428 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿
+@using UrbanHazardMap.ViewModels
+@model List<CategoryOptionViewModel>
+
+@{
+    ViewData["Title"] = "Home";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/dashboard.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+}
+
+<div class="uhm-dashboard">
+
+    <!-- HERO SECTION -->
+
+    <section class="dashboard-hero">
+
+        <div class="dashboard-hero-inner">
+
+            <div class="dashboard-hero-content">
+
+                <span class="dashboard-eyebrow">
+                    <i class="bi bi-shield-check"></i>
+                    COMMUNITY-POWERED SAFETY
+                </span>
+
+                <h1>
+                    Together for
+                    <span>safer cities.</span>
+                </h1>
+
+                <p>
+                    Discover local hazards, track reported issues
+                    and help improve your urban environment.
+                    Every report makes a difference.
+                </p>
+
+                <div class="dashboard-hero-actions">
+
+                    <a class="dashboard-primary-button"
+                       asp-controller="IssueReport"
+                       asp-action="Create">
+
+                        <i class="bi bi-plus-circle"></i>
+                        Report a Hazard
+
+                    </a>
+
+                    <a class="dashboard-secondary-button"
+                       asp-controller="Home"
+                       asp-action="About">
+
+                        How it works
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-hero-decoration"
+                 aria-hidden="true">
+
+                <i class="bi bi-map"></i>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="dashboard-content">
+
+        <!-- STATISTICS -->
+
+        <section class="dashboard-stats"
+                 aria-label="Report statistics">
+
+            <article class="dashboard-stat-card">
+
+                <div class="dashboard-stat-icon stat-teal">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <div class="dashboard-stat-info">
+
+                    <span class="dashboard-stat-label">
+                        Total reports
+                    </span>
+
+                    <strong id="totalReportsCount"
+                            class="dashboard-stat-value">
+                        —
+                    </strong>
+
+                    <span class="dashboard-stat-description">
+                        Published community reports
+                    </span>
+
+                </div>
+
+            </article>
+
+            <article class="dashboard-stat-card">
+
+                <div class="dashboard-stat-icon stat-orange">
+                    <i class="bi bi-exclamation-circle"></i>
+                </div>
+
+                <div class="dashboard-stat-info">
+
+                    <span class="dashboard-stat-label">
+                        Open issues
+                    </span>
+
+                    <strong id="openReportsCount"
+                            class="dashboard-stat-value">
+                        —
+                    </strong>
+
+                    <span class="dashboard-stat-description">
+                        Issues awaiting resolution
+                    </span>
+
+                </div>
+
+            </article>
+
+            <article class="dashboard-stat-card">
+
+                <div class="dashboard-stat-icon stat-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="dashboard-stat-info">
+
+                    <span class="dashboard-stat-label">
+                        Resolved issues
+                    </span>
+
+                    <strong id="resolvedReportsCount"
+                            class="dashboard-stat-value">
+                        —
+                    </strong>
+
+                    <span class="dashboard-stat-description">
+                        Successfully resolved hazards
+                    </span>
+
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- MAP SECTION HEADING -->
+
+        <section class="dashboard-map-section">
+
+            <div class="dashboard-section-heading">
+
+                <div>
+
+                    <span class="dashboard-section-label">
+                        EXPLORE YOUR COMMUNITY
+                    </span>
+
+                    <h2>Interactive hazard map</h2>
+
+                    <p>
+                        Explore reported hazards and filter
+                        issues by category or status.
+                    </p>
+
+                </div>
+
+                <div class="dashboard-map-indicator">
+
+                    <span class="dashboard-indicator-dot"></span>
+                    Community reports
+
+                </div>
+
+            </div>
+
+            <div class="dashboard-workspace">
+
+                <!-- FILTER SIDEBAR -->
+
+                <aside class="filter-panel"
+                       id="dashboardFilters">
+
+                    <div class="filter-panel-header">
+
+                        <div class="filter-header-icon">
+                            <i class="bi bi-sliders"></i>
+                        </div>
+
+                        <div>
+                            <h3>Map filters</h3>
+                            <p>Customize your view</p>
+                        </div>
+
+                    </div>
+
+                    <div class="filter-divider"></div>
+
+                    <div class="filter-group">
+
+                        <h4 class="filter-heading">
+                            Hazard categories
+                        </h4>
+
+                        @foreach (CategoryOptionViewModel category in Model)
+                        {
+                            <label class="category-filter"
+                                   for="category-@category.Id">
+
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       data-category-id="category-@category.Id"
+                                       id="category-@category.Id"
+                                       onchange="applyFilters()" />
+
+                                <span class="category-dot"
+                                      style="background-color: @category.MarkedHexColor">
+                                </span>
+
+                                <span class="category-name">
+                                    @category.Title
+                                </span>
+
+                            </label>
+                        }
+
+                    </div>
+
+                    <div class="filter-divider"></div>
+
+                    <div class="filter-group">
+
+                        <h4 class="filter-heading">
+                            Report status
+                        </h4>
+
+                        <label class="category-filter"
+                               for="Approved">
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   data-category-id="Approved"
+                                   id="Approved"
+                                   onchange="applyFilters()" />
+
+                            <span class="filter-status-icon status-open">
+                                <i class="bi bi-exclamation-circle"></i>
+                            </span>
+
+                            <span class="category-name">
+                                Open issues
+                            </span>
+
+                        </label>
+
+                        <label class="category-filter"
+                               for="Resolved">
+
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   data-category-id="Resolved"
+                                   id="Resolved"
+                                   onchange="applyFilters()" />
+
+                            <span class="filter-status-icon status-resolved">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
+
+                            <span class="category-name">
+                                Resolved issues
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                    <button class="dashboard-reset-button"
+                            type="button"
+                            onclick="resetFilters()">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Reset filters
+
+                    </button>
+
+                    <div class="filter-divider"></div>
+
+                    <div class="dashboard-sidebar-cta">
+
+                        <i class="bi bi-geo-alt"></i>
+
+                        <h4>Noticed a hazard?</h4>
+
+                        <p>
+                            Help your community by reporting
+                            an issue in your area.
+                        </p>
+
+                        <a asp-controller="IssueReport"
+                           asp-action="Create">
+
+                            Report an issue
+                            <i class="bi bi-arrow-right"></i>
+
+                        </a>
+
+                    </div>
+
+                </aside>
+
+
+                <div class="map-panel">
+
+                    <div class="dashboard-map-toolbar">
+
+                        <div class="dashboard-map-title">
+
+                            <i class="bi bi-map"></i>
+
+                            <div>
+                                <h3>Community hazard map</h3>
+
+                                <span>
+                                    Explore reported locations
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="dashboard-map-actions">
+
+                            <span id="visibleReportsCount"
+                                  class="dashboard-visible-count"
+                                  aria-live="polite">
+                                Loading reports...
+                            </span>
+
+                            <button class="dashboard-map-button"
+                                    type="button"
+                                    onclick="resetMapView()"
+                                    title="Reset map view"
+                                    aria-label="Reset map view">
+
+                                <i class="bi bi-crosshair"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="dashboard-map-wrapper">
+
+                        <div id="map"
+                             aria-label="Interactive urban hazard map">
+                        </div>
+
+                    </div>
+
+                    <div id="reportsError"
+                         class="dashboard-error"
+                         role="alert"
+                         hidden>
+                    </div>
+
+                    <div class="dashboard-map-legend">
+
+                        <div class="dashboard-legend-item">
+
+                            <span class="legend-marker legend-open"></span>
+                            Open issue
+
+                        </div>
+
+                        <div class="dashboard-legend-item">
+
+                            <span class="legend-marker legend-resolved"></span>
+                            Resolved issue
+
+                        </div>
+
+                        <div class="dashboard-legend-note">
+
+                            <i class="bi bi-info-circle"></i>
+                            Marker colors represent hazard categories.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
 </div>
+
+@section Scripts {
+
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script src="~/js/dashboard.js"
+            asp-append-version="true"></script>
+
+}
