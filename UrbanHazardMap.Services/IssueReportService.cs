@@ -66,6 +66,7 @@ private readonly ILogger<IssueReportService> _logger;
         public async Task<IssueReport?> GetByIdAsync(int id)
         {
             return await _context.IssueReports
+                .Include(report => report.ReportedByUser)
                 .Include(report => report.Categories)
                 .ThenInclude(Category => Category.Institution)
                 .AsNoTracking()
