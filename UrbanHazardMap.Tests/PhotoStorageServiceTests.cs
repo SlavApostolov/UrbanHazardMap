@@ -136,6 +136,202 @@ namespace UrbanHazardMap.Tests
             }
         }
 
+
+[Fact]
+public async Task SaveAsync_ValidJpeg_SavesSuccessfully()
+{
+    // Arrange
+    await using var source = new MemoryStream();
+
+    using (var image = new Image<Rgba32>(100, 100))
+    {
+        await image.SaveAsJpegAsync(source);
+    }
+
+    // Act
+    var savedBytes = await SaveAndReadAsync(source, "photo.jpg");
+
+    // Assert
+    Assert.NotEmpty(savedBytes);
+
+    using var saved = Image.Load(savedBytes);
+
+    Assert.Equal(100, saved.Width);
+    Assert.Equal(100, saved.Height);
+
+    Assert.Equal((byte)0xFF, savedBytes[0]);
+    Assert.Equal((byte)0xD8, savedBytes[1]);
+    Assert.Equal((byte)0xFF, savedBytes[2]);
+}
+
+[Fact]
+public async Task SaveAsync_ValidPng_SavesSuccessfully()
+{
+    // Arrange
+    await using var source = new MemoryStream();
+
+    using (var image = new Image<Rgba32>(100, 100))
+    {
+        await image.SaveAsPngAsync(source);
+    }
+
+    // Act
+    var savedBytes = await SaveAndReadAsync(source, "photo.png");
+
+    // Assert
+    Assert.NotEmpty(savedBytes);
+
+    using var saved = Image.Load(savedBytes);
+
+    Assert.Equal(100, saved.Width);
+    Assert.Equal(100, saved.Height);
+
+    byte[] expectedSignature =
+    {
+        0x89, 0x50, 0x4E, 0x47,
+        0x0D, 0x0A, 0x1A, 0x0A
+    };
+
+    Assert.Equal(
+        expectedSignature,
+        savedBytes.Take(8).ToArray());
+}
+
+[Fact]
+public async Task SaveAsync_UnsupportedExtension_ThrowsArgumentException()
+{
+    // Arrange
+    await using var source = new MemoryStream();
+
+    using (var image = new Image<Rgba32>(100, 100))
+    {
+        await image.SaveAsJpegAsync(source);
+    }
+
+    // Act
+    var exception = await Assert.ThrowsAsync<ArgumentException>(
+        () => SaveAndReadAsync(source, "photo.gif"));
+
+    // Assert
+    Assert.Equal(
+        "Only JPG and PNG photos are allowed.",
+        exception.Message);
+}
+
+[Fact]
+public async Task SaveAsync_FileExceedsMaxSize_ThrowsArgumentException()
+{
+    // Arrange
+    const int maxFileSize = 5 * 1024 * 1024;
+
+    await using var source = new MemoryStream(
+        new byte[maxFileSize + 1]);
+
+    // Act
+    var exception = await Assert.ThrowsAsync<ArgumentException>(
+        () => SaveAndReadAsync(source, "large.jpg"));
+
+    // Assert
+    Assert.Equal(
+        "Photo must not exceed 5 MB.",
+        exception.Message);
+}
+
+[Fact]
+public async Task SaveAsync_MismatchedFileSignature_ThrowsArgumentException()
+{
+    // Arrange
+    await using var source = new MemoryStream();
+
+    using (var image = new Image<Rgba32>(100, 100))
+    {
+        await image.SaveAsJpegAsync(source);
+    }
+
+    // Act
+    var exception = await Assert.ThrowsAsync<ArgumentException>(
+        () => SaveAndReadAsync(source, "fake.png"));
+
+    // Assert
+    Assert.Equal(
+        "The file content does not match its image type.",
+        exception.Message);
+}
+
+[Fact]
+public async Task SaveAsync_SameOriginalName_GeneratesUniqueFileNames()
+{
+    // Arrange
+    var root = Path.Combine(
+        Path.GetTempPath(),
+        "uhm-photos-" + Guid.NewGuid().ToString("N"));
+
+    Directory.CreateDirectory(root);
+
+    try
+    {
+        var service = new PhotoStorageService(
+            new TestWebHostEnvironment(root));
+
+        await using var source = new MemoryStream();
+
+        using (var image = new Image<Rgba32>(100, 100))
+        {
+            await image.SaveAsJpegAsync(source);
+        }
+
+        // Act
+        source.Position = 0;
+
+        var firstPath = await service.SaveAsync(
+            source, "photo.jpg");
+
+        source.Position = 0;
+
+        var secondPath = await service.SaveAsync(
+            source, "photo.jpg");
+
+        // Assert
+        Assert.NotEqual(firstPath, secondPath);
+
+        Assert.StartsWith("/uploads/reports/", firstPath);
+        Assert.StartsWith("/uploads/reports/", secondPath);
+
+        Assert.EndsWith(".jpg", firstPath);
+        Assert.EndsWith(".jpg", secondPath);
+
+        Assert.True(Guid.TryParseExact(
+            Path.GetFileNameWithoutExtension(firstPath),
+            "N",
+            out _));
+
+        Assert.True(Guid.TryParseExact(
+            Path.GetFileNameWithoutExtension(secondPath),
+            "N",
+            out _));
+
+        var uploadsFolder = Path.Combine(
+            root, "wwwroot", "uploads", "reports");
+
+        Assert.True(File.Exists(Path.Combine(
+            uploadsFolder, Path.GetFileName(firstPath))));
+
+        Assert.True(File.Exists(Path.Combine(
+            uploadsFolder, Path.GetFileName(secondPath))));
+
+        Assert.Equal(
+            2, Directory.GetFiles(uploadsFolder).Length);
+    }
+    finally
+    {
+        if (Directory.Exists(root))
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+}
+
+
         private sealed class TestWebHostEnvironment : IWebHostEnvironment
         {
             public TestWebHostEnvironment(string contentRoot)
