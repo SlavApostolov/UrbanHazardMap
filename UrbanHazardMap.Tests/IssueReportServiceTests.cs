@@ -8,13 +8,13 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Tasks 21, 22 and 26: approve, reject and who may see a report.
+    // Tasks 21, 22, 26 and 29: approve, reject, visibility and confirmations.
     [Collection("database")]
-    public class AdminModerationTests
+    public class IssueReportServiceTests
     {
         private readonly TestDatabase _database;
 
-        public AdminModerationTests(TestDatabase database) => _database = database;
+        public IssueReportServiceTests(TestDatabase database) => _database = database;
 
         // The institution emails have their own tests, so here the notifications are a mock.
         private readonly Mock<IReportNotificationService> _notifications = CreateNotifications();
@@ -117,6 +117,56 @@ namespace UrbanHazardMap.Tests
             Assert.NotNull(await service.GetVisibleByIdAsync(reportId, authorId, false));
             Assert.NotNull(await service.GetVisibleByIdAsync(reportId, strangerId, true));
             Assert.DoesNotContain(await service.GetPublicAsync(), r => r.Id == reportId);
+        }
+
+        // Task 29: "Confirm this problem".
+
+        [Fact]
+        public async Task SecondClick_RemovesTheConfirmation()
+        {
+            var userId = await _database.AddUserAsync();
+            var reportId = await _database.AddReportAsync(ReportStatus.Approved);
+
+            await using var context = _database.CreateContext();
+            var service = Service(context);
+
+            await service.ToggleConfirmationAsync(reportId, userId);
+            Assert.Equal(1, await service.GetConfirmationCountAsync(reportId));
+
+            await service.ToggleConfirmationAsync(reportId, userId);
+            Assert.Equal(0, await service.GetConfirmationCountAsync(reportId));
+        }
+
+        [Fact]
+        public async Task OwnOrPendingReport_CannotBeConfirmed()
+        {
+            var authorId = await _database.AddUserAsync();
+            var strangerId = await _database.AddUserAsync();
+            var approved = await _database.AddReportAsync(ReportStatus.Approved, authorId);
+            var pending = await _database.AddReportAsync(ReportStatus.Pending, authorId);
+
+            await using var context = _database.CreateContext();
+            var service = Service(context);
+
+            Assert.False(await service.ToggleConfirmationAsync(approved, authorId));
+            Assert.False(await service.ToggleConfirmationAsync(pending, strangerId));
+            Assert.Equal(0, await service.GetConfirmationCountAsync(approved));
+        }
+
+        [Fact]
+        public async Task TenClicksAtOnce_NeverCountTheSameUserTwice()
+        {
+            var userId = await _database.AddUserAsync();
+            var reportId = await _database.AddReportAsync(ReportStatus.Approved);
+
+            await Task.WhenAll(Enumerable.Range(0, 10).Select(async _ =>
+            {
+                await using var context = _database.CreateContext();
+                await Service(context).ToggleConfirmationAsync(reportId, userId);
+            }));
+
+            await using var check = _database.CreateContext();
+            Assert.InRange(await check.ReportConfirmations.CountAsync(x => x.IssueReportId == reportId), 0, 1);
         }
     }
 }

@@ -10,11 +10,11 @@ namespace UrbanHazardMap.Tests
 {
     // Tasks 36 and 37: consent, data export and account deletion.
     [Collection("database")]
-    public class PersonalDataTests
+    public class PersonalDataServiceTests
     {
         private readonly TestDatabase _database;
 
-        public PersonalDataTests(TestDatabase database) => _database = database;
+        public PersonalDataServiceTests(TestDatabase database) => _database = database;
 
         // One user with a report, a confirmation, a sign-up and an organised event.
         private async Task<(string UserId, int ReportId, int EventId)> AddActiveUserAsync()

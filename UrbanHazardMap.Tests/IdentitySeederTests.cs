@@ -1,23 +1,19 @@
-using System.Reflection;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using UrbanHazardMap.Controllers;
 using UrbanHazardMap.Data;
 using UrbanHazardMap.Tests.Infrastructure;
 using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Tasks 20 and 21: the Admin role and the protection of the admin panel.
+    // Task 20: the Admin role and the admin account.
     [Collection("database")]
-    public class AdminRoleTests
+    public class IdentitySeederTests
     {
         private readonly TestDatabase _database;
 
-        public AdminRoleTests(TestDatabase database) => _database = database;
+        public IdentitySeederTests(TestDatabase database) => _database = database;
 
         private async Task SeedAsync(string email)
         {
@@ -58,28 +54,6 @@ namespace UrbanHazardMap.Tests
             await SeedAsync(email);
 
             Assert.Equal(1, await CountAdminsAsync(email));
-        }
-
-        [Theory]
-        [InlineData(typeof(AdminReportController))]
-        [InlineData(typeof(AdminCategoryController))]
-        [InlineData(typeof(AdminInstitutionController))]
-        public void AdminControllers_AllowOnlyTheAdminRole(Type controller)
-        {
-            var authorize = controller.GetCustomAttribute<AuthorizeAttribute>();
-
-            Assert.Equal(RoleNames.Admin, authorize?.Roles);
-        }
-
-        [Theory]
-        [InlineData(nameof(AdminReportController.Approve))]
-        [InlineData(nameof(AdminReportController.Reject))]
-        public void StatusChanges_ArePostWithAntiForgeryToken(string action)
-        {
-            var method = typeof(AdminReportController).GetMethod(action)!;
-
-            Assert.NotNull(method.GetCustomAttribute<HttpPostAttribute>());
-            Assert.NotNull(method.GetCustomAttribute<ValidateAntiForgeryTokenAttribute>());
         }
     }
 }

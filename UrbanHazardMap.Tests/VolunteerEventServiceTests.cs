@@ -8,11 +8,11 @@ namespace UrbanHazardMap.Tests
 {
     // Task 33: signing up for a volunteer event.
     [Collection("database")]
-    public class EventSignUpTests
+    public class VolunteerEventServiceTests
     {
         private readonly TestDatabase _database;
 
-        public EventSignUpTests(TestDatabase database) => _database = database;
+        public VolunteerEventServiceTests(TestDatabase database) => _database = database;
 
         private async Task<JoinResult> JoinAsync(int eventId, string userId)
         {
