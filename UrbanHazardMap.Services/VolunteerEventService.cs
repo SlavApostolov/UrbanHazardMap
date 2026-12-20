@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using System.Data;
 using UrbanHazardMap.Data;
 using UrbanHazardMap.Data.Models;
 using UrbanHazardMap.Services.Interfaces;
@@ -9,7 +8,6 @@ namespace UrbanHazardMap.Services
 {
     public class VolunteerEventService: IVolunteerEventService
     {
-        private const int MaxJoinAttempts = 3;
         private readonly ApplicationDbContext _context;
         public VolunteerEventService(ApplicationDbContext context)
         {
@@ -70,39 +68,29 @@ namespace UrbanHazardMap.Services
 
         public async Task<JoinResult> JoinAsync(int eventId, string userId)
         {
-            // When two requests collide, the database rejects one of them. Trying again
-            // gives the accurate answer (joined, already joined or full).
-            for (var attempt = 1; attempt <= MaxJoinAttempts; attempt++)
+            try
             {
-                try
-                {
-                    return await TryJoinAsync(eventId, userId);
-                }
-                catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.UniqueViolation)
-                {
-                    // The same user clicked "Join" twice.
-                    return JoinResult.AlreadyJoined;
-                }
-                catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.SerializationFailure)
-                {
-                    _context.ChangeTracker.Clear();
-                }
+                return await TryJoinAsync(eventId, userId);
             }
-
-            // Still colliding after several attempts: the event is very busy.
-            return JoinResult.Full;
+            catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.UniqueViolation)
+            {
+                // The same user clicked "Join" twice.
+                return JoinResult.AlreadyJoined;
+            }
         }
 
         private async Task<JoinResult> TryJoinAsync(int eventId, string userId)
         {
-            // Serializable: if two people take the last spot at the same moment,
-            // the database lets only one of the two transactions succeed.
-            await using var transaction = await _context.Database
-                .BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
-            var volunteerEvent = await _context.VolunteerEvents
+            // FOR UPDATE locks the event row until the transaction ends, so people who
+            // join the same event are served one after another. The count below is
+            // therefore always up to date and the last place cannot be taken twice.
+            var volunteerEvent = (await _context.VolunteerEvents
+                .FromSql($"""SELECT * FROM "VolunteerEvents" WHERE "Id" = {eventId} FOR UPDATE""")
                 .AsNoTracking()
-                .FirstOrDefaultAsync(item => item.Id == eventId);
+                .ToListAsync())
+                .SingleOrDefault();
 
             if (volunteerEvent == null)
             {
