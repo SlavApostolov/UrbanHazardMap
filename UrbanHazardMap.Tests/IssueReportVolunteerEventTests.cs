@@ -14,7 +14,7 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    public class IssueReportTests
+    public class IssueReportVolunteerEventTests
     {
         [Fact]
         public void IssueReport_DefaultIsPendingAndCanBeAssigned()
