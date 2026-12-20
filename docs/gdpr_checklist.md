@@ -14,9 +14,9 @@ Checked against the current project. An item is ticked only when it is already t
   - The Privacy notice (`Views/Home/Privacy.cshtml`) says an account is kept until the person deletes it, and that a submitted report stays on the map without a link to its author.
   - It does not say how long a rejected report is kept. This item stays open until that period is written in the notice.
 
-- [ ] Passwords and keys (database, SMTP, admin) are not in the repository; they come from secrets or environment variables.
+- [x] Passwords and keys (database, SMTP, admin) are not in the repository; they come from secrets or environment variables.
   - The admin account is read from configuration (`Admin:Email` and `Admin:Password`) and is not stored in the repository. The SMTP password in `appsettings.json` is empty.
-  - The PostgreSQL password is still written in `UrbanHazardMap/appsettings.json`. It has to move to user secrets or an environment variable before this item can be ticked.
+  - The PostgreSQL password was removed from `UrbanHazardMap/appsettings.json` on 20.12.2026 and now comes from user secrets. The old value is still visible in the Git history, so it should not be used anywhere else.
 
 - [ ] The demo uses only example data and a test mailbox, not real institutions.
   - Demo reports are inserted only when the application runs in Development.
