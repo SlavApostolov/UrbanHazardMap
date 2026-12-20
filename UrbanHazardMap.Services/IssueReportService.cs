@@ -12,6 +12,12 @@ namespace UrbanHazardMap.Services
         private readonly IPhotoStorageService _photoStorageService;
 private readonly ILogger<IssueReportService> _logger;
 
+
+        public IssueReportService(
+    ApplicationDbContext applicationDbContext)
+        {
+            _context = applicationDbContext;
+        }
         public IssueReportService(
     ApplicationDbContext applicationDbContext,
     IReportNotificationService notificationService,
