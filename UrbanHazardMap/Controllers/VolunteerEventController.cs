@@ -30,7 +30,7 @@ namespace UrbanHazardMap.Controllers
                 EventDate = volunteerEvent.EventDate,
                 ReportId = volunteerEvent.IssueReport.Id,
                 ReportTitle = volunteerEvent.IssueReport.Title,
-                MaxParticipants = volunteerEvent.MaxParticipants,
+                MinParticipants = volunteerEvent.MinParticipants,
                 ParticipantCount = volunteerEvent.Participants.Count
             }).ToList();
             return View(model);
@@ -56,7 +56,7 @@ namespace UrbanHazardMap.Controllers
                 EventDate = volunteerEvent.EventDate,
                 ReportId = volunteerEvent.IssueReport.Id,
                 ReportTitle = volunteerEvent.IssueReport.Title,
-                MaxParticipants = volunteerEvent.MaxParticipants,
+                MinParticipants = volunteerEvent.MinParticipants,
                 ParticipantCount = volunteerEvent.Participants.Count,
                 IsAuthenticated = userId != null,
                 HasJoined = userId != null && volunteerEvent.Participants.Any(p => p.UserId == userId),
@@ -72,7 +72,7 @@ namespace UrbanHazardMap.Controllers
         {
             var report = await _issueReportService.GetByIdAsync(reportId);
 
-            // Pending, rejected, resolved or unknown reports cannot get an event.
+            // Only approved reports
             if (report == null || report.Status != ReportStatus.Approved)
             {
                 return NotFound();
@@ -92,7 +92,7 @@ namespace UrbanHazardMap.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(int reportId, CreateVolunteerEventViewModel model)
         {
-            // The report id always comes from the route, not from a form field.
+            // Id from the route
             model.ReportId = reportId;
 
             if (!ModelState.IsValid)
@@ -110,13 +110,13 @@ namespace UrbanHazardMap.Controllers
                     model.Title,
                     model.Description,
                     model.EventDate!.Value,
-                    model.MaxParticipants,
+                    model.MinParticipants!.Value,
                     userId);
             }
             catch (ArgumentException ex)
             {
-                // A wrong date belongs next to the date field; anything else
-                // (report not found / not approved) goes in the summary.
+                // Date errors go to the date field,
+                // others to the summary
                 var key = ex.ParamName == "eventDate" ? nameof(model.EventDate) : string.Empty;
                 ModelState.AddModelError(key, StripParamName(ex));
 
@@ -136,7 +136,7 @@ namespace UrbanHazardMap.Controllers
             model.ReportTitle = report?.Title;
         }
 
-        // ArgumentException.Message ends with " (Parameter 'x')"; users should not see that.
+        // Remove the parameter name from the message
         private static string StripParamName(ArgumentException ex)
         {
             var message = ex.Message;
@@ -167,7 +167,6 @@ namespace UrbanHazardMap.Controllers
             {
                 JoinResult.Joined => ("You joined the event.", "success"),
                 JoinResult.AlreadyJoined => ("You have already joined this event.", "info"),
-                JoinResult.Full => ("Sorry, the event is full.", "warning"),
                 _ => ("This event has already passed.", "warning")
             };
 

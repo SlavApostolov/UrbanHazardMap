@@ -167,8 +167,8 @@ public async Task<IActionResult> Create(
             var hasConfirmed = isAuthenticated &&
                 await _issueReportService.HasUserConfirmedAsync(id, userId!);
 
-            // Events can only be organised for approved reports (Task 32),
-            // so only those reports show their upcoming events.
+            // Show events only
+            // for approved reports
             var upcomingEvents = report.Status == ReportStatus.Approved
                 ? await _volunteerEventService.GetUpcomingByReportAsync(id)
                 : new List<VolunteerEvent>();
@@ -195,7 +195,7 @@ public async Task<IActionResult> Create(
                     Id = volunteerEvent.Id,
                     Title = volunteerEvent.Title,
                     EventDate = volunteerEvent.EventDate,
-                    MaxParticipants = volunteerEvent.MaxParticipants,
+                    MinParticipants = volunteerEvent.MinParticipants,
                     ParticipantCount = volunteerEvent.Participants.Count
                 }).ToList()
             };
@@ -214,8 +214,8 @@ public async Task<IActionResult> Create(
                 return Challenge();
             }
 
-            // The service decides if the vote is allowed. If it is blocked (own report,
-            // not approved), nothing changes and the user simply returns to the page.
+            // The service checks the vote
+            // and then we reload the page
             await _issueReportService.ToggleConfirmationAsync(id, userId);
 
             return RedirectToAction(nameof(Details), new { id });

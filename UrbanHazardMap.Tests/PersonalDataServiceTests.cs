@@ -8,7 +8,7 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Tasks 36 and 37: consent, data export and account deletion.
+    // Export and delete account
     [Collection("database")]
     public class PersonalDataServiceTests
     {
@@ -16,12 +16,12 @@ namespace UrbanHazardMap.Tests
 
         public PersonalDataServiceTests(TestDatabase database) => _database = database;
 
-        // One user with a report, a confirmation, a sign-up and an organised event.
+        // User with some data
         private async Task<(string UserId, int ReportId, int EventId)> AddActiveUserAsync()
         {
             var userId = await _database.AddUserAsync();
             var reportId = await _database.AddReportAsync(ReportStatus.Approved, userId);
-            var eventId = await _database.AddEventAsync(null, organiserId: userId);
+            var eventId = await _database.AddEventAsync(1, organiserId: userId);
             var otherReportId = await _database.AddReportAsync(ReportStatus.Approved);
 
             await using var context = _database.CreateContext();

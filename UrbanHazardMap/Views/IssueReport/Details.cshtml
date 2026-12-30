@@ -241,9 +241,7 @@
                                     @foreach (var volunteerEvent in Model.UpcomingEvents)
                                     {
                                         var eventDate = volunteerEvent.EventDate.ToUniversalTime();
-                                        var spotsText = volunteerEvent.MaxParticipants.HasValue
-                                            ? $"{volunteerEvent.ParticipantCount} / {volunteerEvent.MaxParticipants.Value} spots"
-                                            : $"{volunteerEvent.ParticipantCount} joined · no limit";
+                                        var spotsText = $"{volunteerEvent.ParticipantCount} joined · at least {volunteerEvent.MinParticipants} needed";
 
                                         <li class="hr-event-item">
 

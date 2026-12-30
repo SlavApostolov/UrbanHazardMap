@@ -8,13 +8,13 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests.Infrastructure
 {
-    // A real PostgreSQL database that exists only while the tests run.
-    // The services rely on transactions, unique indexes and PostgreSQL error codes,
-    // which the EF in-memory provider does not have.
+    // Temporary PostgreSQL database
+    // In-memory has no transactions
+    // or unique indexes
     //
-    // The server and login come from UHM_TEST_CONNECTION or, if it is not set,
-    // from the web project's user-secrets. The database name is always replaced,
-    // so the development database is never touched.
+    // Connection: UHM_TEST_CONNECTION
+    // or user-secrets, with another
+    // database name
     public sealed class TestDatabase : IAsyncLifetime
     {
         private DbContextOptions<ApplicationDbContext> _options = null!;
@@ -52,7 +52,7 @@ namespace UrbanHazardMap.Tests.Infrastructure
             await context.Database.EnsureDeletedAsync();
         }
 
-        // Every "request" gets its own context, as in the web application.
+        // New context per request
         public ApplicationDbContext CreateContext() => new(_options);
 
         public async Task<string> AddUserAsync()
@@ -117,7 +117,7 @@ namespace UrbanHazardMap.Tests.Infrastructure
             return report.Id;
         }
 
-        public async Task<int> AddEventAsync(int? maxParticipants, DateTime? date = null, string? organiserId = null)
+        public async Task<int> AddEventAsync(int minParticipants = 1, DateTime? date = null, string? organiserId = null)
         {
             var reportId = await AddReportAsync(ReportStatus.Approved);
 
@@ -128,7 +128,7 @@ namespace UrbanHazardMap.Tests.Infrastructure
                 Title = "Clean up",
                 Description = "Bring gloves.",
                 EventDate = date ?? DateTime.UtcNow.AddDays(7),
-                MaxParticipants = maxParticipants,
+                MinParticipants = minParticipants,
                 CreatedById = organiserId
             };
 

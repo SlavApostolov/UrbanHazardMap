@@ -96,7 +96,7 @@ namespace UrbanHazardMap.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, CategoryFormViewModel model)
         {
-            // The id always comes from the route.
+            // Id from the route
             model.Id = id;
 
             if (!ModelState.IsValid)

@@ -17,7 +17,7 @@ namespace UrbanHazardMap.Data.Models
 
         [Required]
         public DateTime EventDate { get; set; }
-        public int? MaxParticipants { get; set; }
+        public int MinParticipants { get; set; } = 1;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
         public string? CreatedById { get; set; }

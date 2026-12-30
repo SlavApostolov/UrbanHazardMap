@@ -56,8 +56,8 @@ public static async Task SeedDemoReports(ApplicationDbContext context)
         return;
     }
 
-    // An admin may have renamed a category (Task 35), so a title can be missing.
-    // A demo report whose category is not found is skipped instead of throwing.
+    // A category may be renamed
+    // Skip the report if not found
     Category? Find(string title) => categories.FirstOrDefault(category => category.Title == title);
 
     var road = Find("Road Infrastructure");
@@ -263,7 +263,7 @@ public static List<Category> SeedCategories(
                     Title = "Changing the light at Lion's Bridge",
                     Description = "The light was still out last i checked, so i am planning on changing it myself. Please come by, i could use the help.",
                     EventDate = DateTime.UtcNow.AddDays(+1),
-                    MaxParticipants = 3,
+                    MinParticipants = 3,
                     CreatedAt = DateTime.UtcNow,
                     IssueReportId = burntLight.Id,
                     IssueReport = burntLight
@@ -275,7 +275,7 @@ public static List<Category> SeedCategories(
                     Title = "Filling the pothole.",
                     Description = "It's still there and it's annoying. Let's fill it up.",
                     EventDate = DateTime.UtcNow.AddDays(-2),
-                    MaxParticipants = 5,
+                    MinParticipants = 5,
                     CreatedAt = DateTime.UtcNow.AddDays(-4),
                     IssueReportId = pothole.Id,
                     IssueReport = pothole
@@ -287,7 +287,7 @@ public static List<Category> SeedCategories(
                         Title = "Drop the facade",
                         Description = "We should barrier of the path and drop it, so that it's gone!",
                         EventDate = DateTime.UtcNow.AddDays(-1),
-                        MaxParticipants = 7,
+                        MinParticipants = 7,
                         CreatedAt = DateTime.UtcNow.AddDays(-2),
                         IssueReportId = fasade.Id,
                         IssueReport = fasade

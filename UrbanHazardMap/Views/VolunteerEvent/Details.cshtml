@@ -9,29 +9,14 @@
 
     var eventDate = Model.EventDate.ToUniversalTime();
 
-    var capacityPercentage =
-        Model.MaxParticipants.HasValue &&
-        Model.MaxParticipants.Value > 0
-            ? Math.Min(100,
-                Model.ParticipantCount * 100.0 /
-                Model.MaxParticipants.Value)
-            : 0;
+    var progress = Math.Min(100,
+        Model.ParticipantCount * 100.0 / Math.Max(1, Model.MinParticipants));
 
-    var remainingSpots = Model.MaxParticipants.HasValue
-        ? Math.Max(0, Model.MaxParticipants.Value - Model.ParticipantCount)
-        : 0;
+    var stillNeeded = Math.Max(0, Model.MinParticipants - Model.ParticipantCount);
 
-    var statusText = Model.IsPast
-        ? "Event ended"
-        : Model.IsFull
-            ? "Event full"
-            : "Open for registration";
+    var statusText = Model.IsPast ? "Event ended" : "Open for registration";
 
-    var statusClass = Model.IsPast
-        ? "ve-badge-past"
-        : Model.IsFull
-            ? "ve-badge-full"
-            : "ve-badge-open";
+    var statusClass = Model.IsPast ? "ve-badge-past" : "ve-badge-open";
 }
 
 @section Styles {
@@ -224,12 +209,10 @@
 
                             <div>
 
-                                <span>Maximum capacity</span>
+                                <span>Minimum needed</span>
 
                                 <strong>
-                                    @(Model.MaxParticipants.HasValue
-                                        ? Model.MaxParticipants.Value.ToString()
-                                        : "Unlimited")
+                                    @Model.MinParticipants
                                 </strong>
 
                             </div>
@@ -345,49 +328,30 @@
 
                             <strong>@Model.ParticipantCount</strong>
 
-                            @if (Model.MaxParticipants.HasValue)
-                            {
-                                <span>/ @Model.MaxParticipants participants</span>
-                            }
-                            else
-                            {
-                                <span>participants joined</span>
-                            }
+                            <span>participants joined</span>
 
                         </div>
 
-                        @if (Model.MaxParticipants.HasValue)
-                        {
-                            <div class="ve-progress-track"
-                                 role="progressbar"
-                                 aria-label="Event capacity"
-                                 aria-valuenow="@capacityPercentage.ToString("0", CultureInfo.InvariantCulture)"
-                                 aria-valuemin="0"
-                                 aria-valuemax="100">
+                        <div class="ve-progress-track"
+                             role="progressbar"
+                             aria-label="Progress to the minimum"
+                             aria-valuenow="@progress.ToString("0", CultureInfo.InvariantCulture)"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
 
-                                <div class="ve-progress-fill @(Model.IsFull ? "ve-progress-full" : "")"
-                                     style="width: @(capacityPercentage.ToString("0.##", CultureInfo.InvariantCulture))%">
-                                </div>
-
+                            <div class="ve-progress-fill"
+                                 style="width: @(progress.ToString("0.##", CultureInfo.InvariantCulture))%">
                             </div>
 
-                            <p class="ve-capacity-note">
+                        </div>
 
-                                @remainingSpots
-                                @(remainingSpots == 1 ? "spot" : "spots")
-                                remaining
+                        <p class="ve-capacity-note">
 
-                            </p>
-                        }
-                        else
-                        {
-                            <p class="ve-capacity-note">
+                            @(Model.HasEnough
+                                ? $"Minimum of {Model.MinParticipants} reached"
+                                : $"{stillNeeded} more needed (minimum {Model.MinParticipants})")
 
-                                <i class="bi bi-infinity"></i>
-                                Unlimited participation
-
-                            </p>
-                        }
+                        </p>
 
                     </div>
 
@@ -479,33 +443,6 @@
                             </button>
 
                         </form>
-                    }
-                    else if (Model.IsFull)
-                    {
-                        <div class="ve-state ve-state-warning">
-
-                            <i class="bi bi-exclamation-circle"></i>
-
-                            <div>
-
-                                <strong>This event is full</strong>
-
-                                <p>
-                                    All available spots have been taken.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        <button type="button"
-                                class="ve-button ve-button-disabled ve-full-button"
-                                disabled>
-
-                            <i class="bi bi-lock"></i>
-                            Event is full
-
-                        </button>
                     }
                     else
                     {

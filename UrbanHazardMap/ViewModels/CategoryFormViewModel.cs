@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace UrbanHazardMap.ViewModels
 {
-    // Create and Edit form for a category (admin).
+    // Category form
     public class CategoryFormViewModel
     {
         public int Id { get; set; }
@@ -25,7 +25,7 @@ namespace UrbanHazardMap.ViewModels
         [Display(Name = "Institution")]
         public int? InstitutionId { get; set; }
 
-        // Only institutions without a category, plus the current one when editing.
+        // Free institutions
         [ValidateNever]
         public List<SelectListItem> AvailableInstitutions { get; set; } = new();
     }

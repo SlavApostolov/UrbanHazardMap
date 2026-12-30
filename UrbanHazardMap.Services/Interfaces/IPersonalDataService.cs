@@ -2,7 +2,7 @@
 {
     public interface IPersonalDataService
     {
-        // Collects the data the application keeps about one user (GDPR, NFR-16).
+        // Gets the user's data
         Task<PersonalDataExport> GetAsync(string userId);
     }
 }
