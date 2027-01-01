@@ -26,8 +26,8 @@ namespace UrbanHazardMap.Controllers
         {
             var reports = await _issueReportService.GetPublicAsync();
 
-            // One grouped query for all reports instead of one query per report.
-            // Only approved reports show events on their page, so only they are counted.
+            // One query for all counts
+            // Only approved reports
             var eventCounts = await _volunteerEventService.GetUpcomingCountsAsync(
                 reports
                     .Where(report => report.Status == ReportStatus.Approved)

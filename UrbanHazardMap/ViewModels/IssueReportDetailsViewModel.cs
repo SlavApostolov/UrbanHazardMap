@@ -18,7 +18,7 @@
         public string? RejectionReason { get; set; }
         public List<AdminReportCategoryViewModel> Categories { get; set; } = new List<AdminReportCategoryViewModel>();
 
-        // Only filled for approved reports.
+        // Only for approved reports
         public List<ReportVolunteerEventViewModel> UpcomingEvents { get; set; } = new List<ReportVolunteerEventViewModel>();
     }
 }

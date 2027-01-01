@@ -501,7 +501,7 @@ namespace UrbanHazardMap.Tests
                 Title = "Fill the hole!",
                 Description = "Fill the pothole so the road is safer",
                 EventDate = DateTime.UtcNow.AddDays(3),
-                MaxParticipants = 4,
+                MinParticipants = 4,
                 IssueReportId = 1,
                 IssueReport = testIssueReport
             };
@@ -521,7 +521,7 @@ namespace UrbanHazardMap.Tests
                 Title = "Lift the tree!",
                 Description = "Move the tree somewhere else so the road is safer",
                 EventDate = DateTime.UtcNow.AddMinutes(2),
-                MaxParticipants = 10,
+                MinParticipants = 10,
                 IssueReportId = 1,
                 IssueReport = testIssueReport
             };
@@ -553,7 +553,7 @@ namespace UrbanHazardMap.Tests
                 Title = "Fill the hole!",
                 Description = "Fill the pothole so the road is safer",
                 EventDate = DateTime.UtcNow.AddDays(-3),
-                MaxParticipants = 4,
+                MinParticipants = 4,
                 IssueReportId = 1,
                 IssueReport = testIssueReport
             };
@@ -573,7 +573,7 @@ namespace UrbanHazardMap.Tests
                 Title = "Lift the tree!",
                 Description = "Move the tree somewhere else so the road is safer",
                 EventDate = DateTime.UtcNow.AddDays(7),
-                MaxParticipants = 10,
+                MinParticipants = 10,
                 IssueReportId = 1,
                 IssueReport = testIssueReport
             };
@@ -604,7 +604,7 @@ namespace UrbanHazardMap.Tests
                 Title = "Fill the hole!",
                 Description = "Fill the pothole so the road is safer",
                 EventDate = DateTime.UtcNow.AddDays(-3),
-                MaxParticipants = 4,
+                MinParticipants = 4,
                 IssueReportId = 1,
                 IssueReport = testIssueReport
             };

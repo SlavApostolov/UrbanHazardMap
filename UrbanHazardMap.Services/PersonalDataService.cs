@@ -63,7 +63,7 @@ namespace UrbanHazardMap.Services
                     Title = volunteerEvent.Title,
                     Description = volunteerEvent.Description,
                     EventDate = volunteerEvent.EventDate,
-                    MaxParticipants = volunteerEvent.MaxParticipants,
+                    MinParticipants = volunteerEvent.MinParticipants,
                     CreatedAt = volunteerEvent.CreatedAt
                 })
                 .ToListAsync();

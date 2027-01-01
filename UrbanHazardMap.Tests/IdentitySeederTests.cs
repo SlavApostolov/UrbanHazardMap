@@ -7,7 +7,7 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Task 20: the Admin role and the admin account.
+    // Admin role and account
     [Collection("database")]
     public class IdentitySeederTests
     {

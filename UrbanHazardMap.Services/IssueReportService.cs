@@ -126,7 +126,7 @@ private readonly ILogger<IssueReportService> _logger;
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.Id == reportId);
 
-            // Only existing, approved reports can be confirmed, and never by their own author.
+            // Only approved reports, not your own
             if (report == null ||
                 report.Status != ReportStatus.Approved ||
                 report.ReportedById == userId)
@@ -157,8 +157,8 @@ private readonly ILogger<IssueReportService> _logger;
             }
             catch (DbUpdateException)
             {
-                // A double click: the unique index (or a vanished row) means the
-                // other request already did the work, so this is not an error.
+                // Double click,
+                // nothing to do
             }
 
             return true;
@@ -231,7 +231,7 @@ private readonly ILogger<IssueReportService> _logger;
         };
     }
 
-    // At this point the report is already approved in PostgreSQL.
+    // Report is already approved
     try
     {
         var notifications = await _notificationService
@@ -251,7 +251,7 @@ private readonly ILogger<IssueReportService> _logger;
             "Notification processing failed for approved report {ReportId}",
             id);
 
-        // Never undo the saved approval.
+        // Keep the approval
         return new ApprovalResult
         {
             Approved = true,

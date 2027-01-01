@@ -2,13 +2,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace UrbanHazardMap.ViewModels
 {
-    // Only format and ranges are checked here. The business rules
-    // (approved report, date in the future) live in VolunteerEventService.
+    // Only basic checks here,
+    // rules are in the service
     public class CreateVolunteerEventViewModel
     {
         public int ReportId { get; set; }
 
-        // Shown on the page only; never trusted from the form.
+        // Only for display
         public string? ReportTitle { get; set; }
 
         [Required]
@@ -19,14 +19,15 @@ namespace UrbanHazardMap.ViewModels
         [MaxLength(255)]
         public string Description { get; set; } = string.Empty;
 
-        // Nullable so the field starts empty and [Required] can actually fail.
+        // Nullable so Required works
         [Required]
         [Display(Name = "Date and time (UTC)")]
         public DateTime? EventDate { get; set; }
 
-        // Empty means unlimited.
+        // Volunteers needed for the event
+        [Required(ErrorMessage = "Enter the minimum number of volunteers.")]
         [Range(1, 1000)]
         [Display(Name = "Maximum participants")]
-        public int? MaxParticipants { get; set; }
+        public int? MinParticipants { get; set; }
     }
 }

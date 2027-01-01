@@ -8,7 +8,7 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Tasks 21, 22, 26 and 29: approve, reject, visibility and confirmations.
+    // Approve, reject, visibility, confirm
     [Collection("database")]
     public class IssueReportServiceTests
     {
@@ -16,7 +16,7 @@ namespace UrbanHazardMap.Tests
 
         public IssueReportServiceTests(TestDatabase database) => _database = database;
 
-        // The institution emails have their own tests, so here the notifications are a mock.
+        // Notifications are mocked
         private readonly Mock<IReportNotificationService> _notifications = CreateNotifications();
 
         private static Mock<IReportNotificationService> CreateNotifications()
@@ -112,14 +112,14 @@ namespace UrbanHazardMap.Tests
 
             Assert.Null(await service.GetVisibleByIdAsync(reportId, null, false));
             Assert.Null(await service.GetVisibleByIdAsync(reportId, strangerId, false));
-            // A guest (null) must not "own" a report that has no author (null).
+            // Guest doesn't own reports without author
             Assert.Null(await service.GetVisibleByIdAsync(anonymousReportId, null, false));
             Assert.NotNull(await service.GetVisibleByIdAsync(reportId, authorId, false));
             Assert.NotNull(await service.GetVisibleByIdAsync(reportId, strangerId, true));
             Assert.DoesNotContain(await service.GetPublicAsync(), r => r.Id == reportId);
         }
 
-        // Task 29: "Confirm this problem".
+        // Confirm this problem
 
         [Fact]
         public async Task SecondClick_RemovesTheConfirmation()

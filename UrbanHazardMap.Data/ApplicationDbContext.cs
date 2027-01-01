@@ -52,8 +52,8 @@ namespace UrbanHazardMap.Data
                 .HasForeignKey(i => i.ReportedById)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Same rule as the report owner: if the organiser's account is deleted,
-            // the event stays and CreatedById becomes null.
+            // If the organiser is deleted
+            // the event stays
             modelBuilder.Entity<VolunteerEvent>()
                 .HasOne(e => e.CreatedBy)
                 .WithMany()
@@ -64,7 +64,7 @@ namespace UrbanHazardMap.Data
                 .HasIndex(c => new { c.IssueReportId, c.UserId })
                 .IsUnique();
 
-            // When a user is deleted (GDPR, Task 37), their confirmations are deleted too.
+            // Delete the confirmations with the user
             modelBuilder.Entity<ReportConfirmation>()
                 .HasOne(c => c.User)
                 .WithMany()
@@ -94,7 +94,7 @@ namespace UrbanHazardMap.Data
                 .HasIndex(p => new { p.VolunteerEventId, p.UserId })
                 .IsUnique();
 
-            // When a user is deleted (GDPR, Task 37), their sign-ups are deleted too.
+            // Delete the sign-ups with the user
             modelBuilder.Entity<EventParticipant>()
                 .HasOne(p => p.User)
                 .WithMany()

@@ -4,7 +4,6 @@
     {
         Joined,
         AlreadyJoined,
-        Full,
         NotFound,
         EventPassed
     }

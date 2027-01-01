@@ -46,7 +46,7 @@ namespace UrbanHazardMap.Services
                     $"Approved report {reportId} was not found.");
             }
 
-            // Prepare all groups before starting concurrent tasks.
+            // Group by institution
             var groups = report.Categories
                 .Where(c => c.Institution != null)
                 .GroupBy(c => c.InstitutionId)
@@ -57,8 +57,8 @@ namespace UrbanHazardMap.Services
                 })
                 .ToList();
 
-            // Each task sends an email independently.
-            // None of these tasks accesses the DbContext.
+            // Send emails in parallel
+            // No database here
             var tasks = groups.Select(group =>
                 SendToInstitutionAsync(
                     report,
@@ -67,7 +67,7 @@ namespace UrbanHazardMap.Services
 
             var notifications = (await Task.WhenAll(tasks)).ToList();
 
-            // Only use DbContext after all concurrent sends finish.
+            // Save after all are sent
             _context.ReportNotifications.AddRange(notifications);
             await _context.SaveChangesAsync();
 
@@ -99,7 +99,7 @@ namespace UrbanHazardMap.Services
 
                 var subject = $"New approved report: {report.Title}";
 
-                // Open a separate stream for each email.
+                // New stream for each email
                 Stream? photoStream = null;
 
                 try
@@ -139,7 +139,7 @@ namespace UrbanHazardMap.Services
                                 "Could not load photo for report {ReportId}",
                                 report.Id);
 
-                            // Photo failure must not prevent email delivery.
+                            // Send even without photo
                             photoStream?.Dispose();
                             photoStream = null;
                         }
