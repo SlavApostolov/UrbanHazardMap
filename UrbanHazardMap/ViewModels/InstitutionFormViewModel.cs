@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace UrbanHazardMap.ViewModels
 {
-    // Create and Edit form for an institution (admin).
+    // Institution form
     public class InstitutionFormViewModel
     {
         public int Id { get; set; }

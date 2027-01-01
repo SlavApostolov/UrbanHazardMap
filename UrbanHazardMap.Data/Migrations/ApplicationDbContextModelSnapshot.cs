@@ -466,7 +466,7 @@ namespace UrbanHazardMap.Data.Migrations
                     b.Property<int>("IssueReportId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("MaxParticipants")
+                    b.Property<int>("MinParticipants")
                         .HasColumnType("integer");
 
                     b.Property<string>("Title")

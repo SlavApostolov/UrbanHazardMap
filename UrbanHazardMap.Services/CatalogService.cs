@@ -15,7 +15,7 @@ namespace UrbanHazardMap.Services
             _context = context;
         }
 
-        // ---------- Institutions ----------
+        // Institutions
 
         public async Task<List<Institution>> GetInstitutionsAsync()
         {
@@ -87,7 +87,7 @@ namespace UrbanHazardMap.Services
             }
         }
 
-        // ---------- Categories ----------
+        // Categories
 
         public async Task<List<Category>> GetCategoriesAsync()
         {
@@ -160,7 +160,7 @@ namespace UrbanHazardMap.Services
         {
             var lowerTitle = title.ToLower();
 
-            // Titles are unique, ignoring upper/lower case.
+            // Titles must be unique
             var titleTaken = await _context.Categories
                 .AnyAsync(item => item.Title.ToLower() == lowerTitle && item.Id != exceptId);
 
@@ -176,8 +176,8 @@ namespace UrbanHazardMap.Services
                 throw new ArgumentException("Choose an existing institution.", nameof(institutionId));
             }
 
-            // Each institution has at most one category. The database enforces this with a
-            // unique index; checking first gives the admin a friendly message.
+            // One category per institution
+            // Check first to show a nice message
             var institutionTaken = await _context.Categories
                 .AnyAsync(item => item.InstitutionId == institutionId && item.Id != exceptId);
 
@@ -187,8 +187,8 @@ namespace UrbanHazardMap.Services
             }
         }
 
-        // If two admins pick the same institution at the same moment, the unique
-        // index rejects the second save; turn that into the same friendly message.
+        // Two admins at the same time
+        // show the same message
         private async Task SaveCategoryAsync()
         {
             try

@@ -64,8 +64,8 @@ namespace UrbanHazardMap.Areas.Identity.Pages.Account.Manage
 
             personalData.Add($"Authenticator Key", await _userManager.GetAuthenticatorKeyAsync(user));
 
-            // The data kept by this application: reports, confirmations, event sign-ups
-            // and the events the user organised.
+            // Reports, confirmations, sign-ups
+            // and organised events
             var applicationData = await _personalDataService.GetAsync(user.Id);
             personalData.Add("Reports", applicationData.Reports);
             personalData.Add("Confirmations", applicationData.Confirmations);

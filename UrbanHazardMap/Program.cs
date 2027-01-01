@@ -25,6 +25,9 @@ namespace UrbanHazardMap
             builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+            // A password reset link works for one hour
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+                options.TokenLifespan = TimeSpan.FromHours(1));
             builder.Services.AddControllersWithViews();
             builder.Services.AddScoped<IIssueReportService, IssueReportService>();
             builder.Services.AddScoped<IReportNotificationService,ReportNotificationService>();

@@ -41,7 +41,7 @@
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public DateTime EventDate { get; set; }
-        public int? MaxParticipants { get; set; }
+        public int MinParticipants { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

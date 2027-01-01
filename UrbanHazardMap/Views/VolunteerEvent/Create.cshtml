@@ -136,18 +136,18 @@
 
                 <div class="hr-field">
 
-                    <label asp-for="MaxParticipants">
-                        Maximum participants
+                    <label asp-for="MinParticipants">
+                        Minimum participants <span class="hr-required">*</span>
                     </label>
 
-                    <input asp-for="MaxParticipants"
+                    <input asp-for="MinParticipants"
                            type="number"
                            min="1"
                            max="1000"
                            class="hr-input"
-                           placeholder="Leave empty for unlimited" />
+                           placeholder="How many volunteers are needed?" />
 
-                    <span asp-validation-for="MaxParticipants"
+                    <span asp-validation-for="MinParticipants"
                           class="text-danger"></span>
 
                 </div>

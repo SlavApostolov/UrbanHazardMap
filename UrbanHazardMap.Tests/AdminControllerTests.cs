@@ -7,7 +7,7 @@ using Xunit;
 
 namespace UrbanHazardMap.Tests
 {
-    // Task 21: the protection of the admin panel.
+    // Admin access tests
     public class AdminControllerTests
     {
         [Theory]

@@ -493,8 +493,8 @@ namespace UrbanHazardMap.Tests
 
             try
             {
-                // Both sends must start before either
-                // is allowed to complete.
+                // Both must start
+                // before one ends
                 await bothStarted.Task.WaitAsync(
                     TimeSpan.FromSeconds(5));
 

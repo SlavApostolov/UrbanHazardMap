@@ -66,8 +66,8 @@ namespace UrbanHazardMap.Services
                 ? SecureSocketOptions.StartTls
                 : SecureSocketOptions.None;
 
-            // Enforce an overall deadline, not just
-            // a timeout for individual network operations.
+            // Timeout for the
+            // whole send
             using var cancellation = new CancellationTokenSource(
                 TimeSpan.FromSeconds(timeoutSeconds));
 

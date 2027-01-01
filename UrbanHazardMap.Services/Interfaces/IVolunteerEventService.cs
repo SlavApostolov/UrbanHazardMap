@@ -12,16 +12,16 @@ namespace UrbanHazardMap.Services.Interfaces
 
         Task<bool> LeaveAsync(int eventId, string userId);
 
-        // Throws ArgumentException when the report does not exist or is not
-        // approved, or when the date is not in the future. Returns the new event id.
+        // Throws if report is not approved
+        // or date is in the past. Returns id
         Task<int> CreateAsync(int reportId, string title, string description,
-            DateTime eventDate, int? maxParticipants, string? createdById);
+            DateTime eventDate, int minParticipants, string? createdById);
 
-        // Upcoming events of one report, soonest first, with their participants loaded.
+        // Upcoming events for a report
         Task<List<VolunteerEvent>> GetUpcomingByReportAsync(int reportId);
 
-        // Number of upcoming events per report id, in one grouped query.
-        // Reports without upcoming events are not in the dictionary.
+        // Event count per report
+        // Reports with no events are skipped
         Task<Dictionary<int, int>> GetUpcomingCountsAsync(IEnumerable<int> reportIds);
     }
 }

@@ -10,9 +10,7 @@
 
     var totalParticipants = Model.Sum(e => e.ParticipantCount);
 
-    var availableEvents = Model.Count(e =>
-        !e.MaxParticipants.HasValue ||
-        e.ParticipantCount < e.MaxParticipants.Value);
+    var eventsNeedingPeople = Model.Count(e => e.ParticipantCount < e.MinParticipants);
 }
 
 @section Styles {
@@ -88,8 +86,8 @@
                     </div>
 
                     <div>
-                        <strong>@availableEvents</strong>
-                        <span>Events with availability</span>
+                        <strong>@eventsNeedingPeople</strong>
+                        <span>Events needing volunteers</span>
                     </div>
 
                 </div>
@@ -163,9 +161,8 @@
                             aria-label="Filter events by availability">
 
                         <option value="all">All events</option>
-                        <option value="available">Available spots</option>
-                        <option value="full">Full events</option>
-                        <option value="unlimited">Unlimited capacity</option>
+                        <option value="needed">Needs volunteers</option>
+                        <option value="ready">Minimum reached</option>
 
                     </select>
 
@@ -181,27 +178,20 @@
                 {
                     var eventDate = volunteerEvent.EventDate.ToUniversalTime();
 
-                    var isFull = volunteerEvent.MaxParticipants.HasValue &&
-                        volunteerEvent.ParticipantCount >= volunteerEvent.MaxParticipants.Value;
+                    var isReady = volunteerEvent.ParticipantCount >= volunteerEvent.MinParticipants;
 
-                    var capacityPercentage =
-                        volunteerEvent.MaxParticipants.HasValue &&
-                        volunteerEvent.MaxParticipants.Value > 0
-                            ? Math.Min(100,
-                                volunteerEvent.ParticipantCount * 100.0 /
-                                volunteerEvent.MaxParticipants.Value)
-                            : 0;
+                    var progress = Math.Min(100,
+                        volunteerEvent.ParticipantCount * 100.0 /
+                        Math.Max(1, volunteerEvent.MinParticipants));
 
-                    var remainingSpots = volunteerEvent.MaxParticipants.HasValue
-                        ? Math.Max(0, volunteerEvent.MaxParticipants.Value -
-                            volunteerEvent.ParticipantCount)
-                        : 0;
+                    var stillNeeded = Math.Max(0,
+                        volunteerEvent.MinParticipants - volunteerEvent.ParticipantCount);
 
                     <article class="ve-event-card"
                              data-event-card
                              data-title="@volunteerEvent.Title"
                              data-report="@volunteerEvent.ReportTitle"
-                             data-capacity="@(isFull ? "full" : volunteerEvent.MaxParticipants.HasValue ? "available" : "unlimited")">
+                             data-capacity="@(isReady ? "ready" : "needed")">
 
                         <div class="ve-event-card-top">
 
@@ -215,11 +205,11 @@
 
                             </div>
 
-                            <span class="ve-badge @(isFull ? "ve-badge-full" : "ve-badge-open")">
+                            <span class="ve-badge ve-badge-open">
 
                                 <span class="ve-badge-dot"></span>
 
-                                @(isFull ? "Event full" : "Open for registration")
+                                Open for registration
 
                             </span>
 
@@ -293,55 +283,27 @@
                                     </span>
 
                                     <strong>
-
-                                        @if (volunteerEvent.MaxParticipants.HasValue)
-                                        {
-                                            <text>@volunteerEvent.ParticipantCount / @volunteerEvent.MaxParticipants</text>
-                                        }
-                                        else
-                                        {
-                                            <text>@volunteerEvent.ParticipantCount joined</text>
-                                        }
-
+                                        @volunteerEvent.ParticipantCount / @volunteerEvent.MinParticipants
                                     </strong>
 
                                 </div>
 
-                                @if (volunteerEvent.MaxParticipants.HasValue)
-                                {
-                                    <div class="ve-progress-track"
-                                         role="progressbar"
-                                         aria-label="Event capacity"
-                                         aria-valuenow="@capacityPercentage.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
-                                         aria-valuemin="0"
-                                         aria-valuemax="100">
+                                <div class="ve-progress-track"
+                                     role="progressbar"
+                                     aria-label="Progress to the minimum"
+                                     aria-valuenow="@progress.ToString("0", System.Globalization.CultureInfo.InvariantCulture)"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
 
-                                        <div class="ve-progress-fill @(isFull ? "ve-progress-full" : "")"
-                                             style="width: @(capacityPercentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
-                                        </div>
-
+                                    <div class="ve-progress-fill"
+                                         style="width: @(progress.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
                                     </div>
 
-                                    <span class="ve-capacity-note">
+                                </div>
 
-                                        @if (isFull)
-                                        {
-                                            <text>All available spots are taken.</text>
-                                        }
-                                        else
-                                        {
-                                            <text>@remainingSpots @(remainingSpots == 1 ? "spot" : "spots") remaining</text>
-                                        }
-
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="ve-capacity-note">
-                                        <i class="bi bi-infinity"></i>
-                                        Unlimited participation
-                                    </span>
-                                }
+                                <span class="ve-capacity-note">
+                                    @(isReady ? "Minimum reached" : $"{stillNeeded} more needed")
+                                </span>
 
                             </div>
 
@@ -496,9 +458,7 @@
 
                 const matchesCapacity =
                     capacity === 'all' ||
-                    capacity === eventCapacity ||
-                    (capacity === 'available' &&
-                     eventCapacity === 'unlimited');
+                    capacity === eventCapacity;
 
                 const isVisible =
                     matchesSearch && matchesCapacity;

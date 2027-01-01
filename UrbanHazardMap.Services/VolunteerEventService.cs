@@ -48,7 +48,7 @@ namespace UrbanHazardMap.Services
 
             var now = DateTime.UtcNow;
 
-            // One query: WHERE "IssueReportId" = ANY(@ids) ... GROUP BY "IssueReportId"
+            // Count in one query
             return await _context.VolunteerEvents
                 .Where(volunteerEvent => ids.Contains(volunteerEvent.IssueReportId)
                     && volunteerEvent.EventDate >= now)
@@ -74,23 +74,16 @@ namespace UrbanHazardMap.Services
             }
             catch (Exception exception) when (FindSqlState(exception) == PostgresErrorCodes.UniqueViolation)
             {
-                // The same user clicked "Join" twice.
+                // Double click on Join
                 return JoinResult.AlreadyJoined;
             }
         }
 
         private async Task<JoinResult> TryJoinAsync(int eventId, string userId)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-
-            // FOR UPDATE locks the event row until the transaction ends, so people who
-            // join the same event are served one after another. The count below is
-            // therefore always up to date and the last place cannot be taken twice.
-            var volunteerEvent = (await _context.VolunteerEvents
-                .FromSql($"""SELECT * FROM "VolunteerEvents" WHERE "Id" = {eventId} FOR UPDATE""")
+            var volunteerEvent = await _context.VolunteerEvents
                 .AsNoTracking()
-                .ToListAsync())
-                .SingleOrDefault();
+                .FirstOrDefaultAsync(e => e.Id == eventId);
 
             if (volunteerEvent == null)
             {
@@ -110,17 +103,6 @@ namespace UrbanHazardMap.Services
                 return JoinResult.AlreadyJoined;
             }
 
-            if (volunteerEvent.MaxParticipants.HasValue)
-            {
-                var taken = await _context.EventParticipants
-                    .CountAsync(p => p.VolunteerEventId == eventId);
-
-                if (taken >= volunteerEvent.MaxParticipants.Value)
-                {
-                    return JoinResult.Full;
-                }
-            }
-
             _context.EventParticipants.Add(new EventParticipant
             {
                 VolunteerEventId = eventId,
@@ -129,13 +111,12 @@ namespace UrbanHazardMap.Services
             });
 
             await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
 
             return JoinResult.Joined;
         }
 
         public async Task<int> CreateAsync(int reportId, string title, string description,
-            DateTime eventDate, int? maxParticipants, string? createdById)
+            DateTime eventDate, int minParticipants, string? createdById)
         {
             var report = await _context.IssueReports
                 .AsNoTracking()
@@ -147,8 +128,8 @@ namespace UrbanHazardMap.Services
                     "Events can only be organised for approved reports.", nameof(reportId));
             }
 
-            // The form sends the date as UTC. PostgreSQL stores
-            // "timestamp with time zone", so the Kind has to be Utc.
+            // PostgreSQL needs
+            // UTC dates
             var utcDate = DateTime.SpecifyKind(eventDate, DateTimeKind.Utc);
 
             if (utcDate <= DateTime.UtcNow)
@@ -163,7 +144,7 @@ namespace UrbanHazardMap.Services
                 Title = title,
                 Description = description,
                 EventDate = utcDate,
-                MaxParticipants = maxParticipants,
+                MinParticipants = minParticipants,
                 CreatedById = createdById,
                 CreatedAt = DateTime.UtcNow
             };
@@ -192,13 +173,13 @@ namespace UrbanHazardMap.Services
             }
             catch (DbUpdateConcurrencyException)
             {
-                // A double click: the other request already removed the row.
+                // Already removed
             }
 
             return true;
         }
 
-        // The database error is usually wrapped inside other exceptions.
+        // Find the database error code
         private static string? FindSqlState(Exception? exception)
         {
             while (exception != null)
